@@ -1,0 +1,11 @@
+{
+  "name": "cartera",
+  "description": "Vista de toda la flota: recorre TODOS tus proyectos y devuelve UN worklist priorizado entre ellos + panel HTML, estrictamente read-only. Lee la capa dura (GitHub issues/PRs, tracker commiteado, registries); lo que no puede confirmar con evidencia fresca lo marca 'evidencia VENCIDA', nunca un verde cacheado. /cartera-roster descubre proyectos por disco y los suma al roster canónico solo con tu confirmación.",
+  "version": "0.1.0",
+  "author": {
+    "name": "Federico Pernice"
+  },
+  "repository": "https://github.com/hifede1/claude-cartera",
+  "license": "MIT",
+  "keywords": ["portfolio", "worklist", "audit-tracker", "read-only", "claude-code"]
+}
