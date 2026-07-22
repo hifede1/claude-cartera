@@ -1,7 +1,9 @@
 # Ficha de diseño: cartera
 
-> Estado: 🔵 Lista para construir (decisiones firmadas por Fede el 2026-07-18)
-> Diseñada: 2026-07-18 · Próxima sesión de construcción: S01 — Esqueleto
+> **Estado: VIGENTE**
+> Firmado: 2026-07-23 por Fede
+> *Procedencia de la firma (`claude-batuta` · `decisiones/018`): elección explícita de Fede en sesión interactiva del 2026-07-23 — «Estampala vos en mi nombre, AHORA» entre tres opciones presentadas con sus tradeoffs — acto humano rastreable registrado en la conversación y la memoria del taller. Ratifica esta ficha como plano del proyecto.*
+> Diseñada: 2026-07-18 (decisiones de diseño firmadas por Fede el 2026-07-18) · Construcción: S01 pendiente
 
 ## 1. Propósito
 
