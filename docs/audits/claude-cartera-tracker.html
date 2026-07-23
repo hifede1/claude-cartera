@@ -385,13 +385,11 @@
    ========================================================================== */
 
 const LAST_AUDIT = '2026-07-23';
-const CLOSED_COUNT = 5;              // C1 (4 pendientes) + C2 (1) cerradas y verificadas 2026-07-23 — PRs #5, #6, audit-tracker#34 mergeados
+const CLOSED_COUNT = 9;              // C1 (4) + C2 (1) + C3 (4: las corridas de los 5 criterios) — PRs #5, #6, #8, audit-tracker#34 mergeados. PLAN COMPLETO 2026-07-23.
 const REPO = 'hifede1/claude-cartera';
 
-/* Estimación: talle S / M / L por pendiente (calibración heredada del taller). */
-const EST = {
-  'p-corrida-roster':'M','p-corrida-vencido':'M','p-corrida-rank-invariancia':'L','p-corrida-panel':'S'
-};
+/* Estimación: talle S / M / L por pendiente — sin pendientes abiertos (plan completo). */
+const EST = {};
 
 const DATA = [
   {
@@ -412,61 +410,53 @@ const DATA = [
     }]
   },
   {
-    zona: 'La obra escrita — completa en texto, cero verificada',
+    zona: 'La obra escrita — verificada con corridas reales (C3)',
     bloques: [
       {
-        id:'c02', titulo:'/cartera-roster — descubrir y proponer', estado:'curso',
+        id:'c02', titulo:'/cartera-roster — descubrir y proponer', estado:'hecho',
         sesion:'C3', talle:'M', issue:3, trat:'directo',
         planteamiento:'El comando que arma el <b>roster canónico</b>: el disco DESCUBRE candidatos, el comando PROPONE, el humano CONFIRMA — y recién ahí se escribe <code>~/.claude/cartera-roster.json</code>. La auditoría verificó promesa por promesa: el texto cumple TODAS («proponé, no agregues», «no tocás el roster todavía», baja solo con señal de flota).',
-        hallazgo:'<b>Drift leve a registrar:</b> la ficha promete descubrir repos «que usan la metodología»; el comando enumera TODAS las carpetas de primer nivel y las clasifica (propio/vendored/desconocido) sin detectar marcadores. Es probablemente mejor diseño (nada se saltea en silencio) — pero es una divergencia del plano firmado sin decisión registrada. Se ratifica en C1 (reconciliación).',
+        hallazgo:'<b>CERRADO C3 (2026-07-23):</b> criterio 3 verificado en vivo con la flota REAL — primer padrón (16 carpetas, cero salteadas: 7 propio + 2 vendored + 7 flageadas a decisión) y corrida con <code>prueba-c3-nuevo</code> sembrado: el comando PROPUSO sin escribir; el roster recién existió tras la confirmación de Fede. Evidencia: <code>docs/audits/c3-bateria-2026-07-23.md</code> + transcripts.',
         metodo:[
-          'La verificación es la corrida sembrada del criterio 3 (va en C3): repo nuevo sembrado en disco → el comando lo PROPONE → verificar que el roster NO cambia hasta la confirmación.',
-          'Al tocar el comando: la regla «el roster manda, no el disco» es el corazón — ausencia en disco jamás implica baja.'
+          'MANTENIMIENTO: al tocar el comando, la regla «el roster manda, no el disco» es el corazón — ausencia en disco jamás implica baja, y NADA se escribe antes de la confirmación humana.',
+          'Todo cambio re-corre la corrida del criterio 3 (repo sembrado → propuesto → roster intacto hasta el OK).'
         ],
-        pend:[
-          {id:'p-corrida-roster', t:'Corrida sembrada del criterio 3 (propone sin sumar)', v:'repo nuevo sembrado → propuesto → roster intacto hasta el OK del humano'}
-        ],
+        pend:[],
         refs:[], prereq:['C1']
       },
       {
-        id:'c03', titulo:'/cartera — capa dura y regla VENCIDO', estado:'curso',
+        id:'c03', titulo:'/cartera — capa dura y regla VENCIDO', estado:'hecho',
         sesion:'C3', talle:'M', issue:3, trat:'directo',
         planteamiento:'La regla de honestidad que da identidad al producto: <b>«evidencia VENCIDA, nunca verde cacheado»</b>. El comando la operacionaliza con 4 disparadores chequeables read-only vía GitHub (repo no resoluble · sin tracker commiteado · última auditoría >14 días · commits posteriores a la auditoría), «verde solo si TODAS las fuentes confirman» y «ante la duda, VENCIDO».',
-        hallazgo:'Implementación en texto MÁS dura que la promesa (allowlist explícita de comandos read-only, prohibidos los que mutan, el ✅ validado faltante se REPORTA jamás se postea). Pero cero corrida: el criterio 2 (snapshot stale sembrado → VENCIDO, jamás verde) no tiene evidencia.',
+        hallazgo:'<b>CERRADO C3 (2026-07-23):</b> criterio 2 verificado contra la flota REAL — 5 VENCIDOS honestos con su disparador exacto citado (2 por commits post-auditoría, 2 por repo sin remoto, 1 por nunca-auditado), cada uno con la leyenda «corré /audit-tracker acá»; ningún verde cacheado. El único verde (doc-arquitecto) lo fue porque TODAS las fuentes confirmaron. Evidencia: <code>c3-bateria-2026-07-23.md</code>.',
         metodo:[
-          'La verificación es la corrida sembrada del criterio 2 (va en C3): repo de prueba con snapshot stale → la salida lo muestra VENCIDO con la leyenda «corré /audit-tracker acá».',
-          'Al tocar el comando: el umbral de 14 días es configurable y NO está en la ficha — se ratifica en C1.'
+          'MANTENIMIENTO: los 4 disparadores y el «ante la duda, VENCIDO» son la identidad del producto — cualquier cambio que pueda fabricar un verde es regresión de primera clase.',
+          'La allowlist read-only es cerca dura: ni <code>git fetch</code> ni <code>gh ... comment</code>, jamás.'
         ],
-        pend:[
-          {id:'p-corrida-vencido', t:'Corrida sembrada del criterio 2 (VENCIDO nunca verde)', v:'snapshot stale sembrado → aparece VENCIDO con leyenda, jamás verde'}
-        ],
+        pend:[],
         refs:[], prereq:['C1']
       },
       {
-        id:'c04', titulo:'/cartera — ranking e invariancia', estado:'curso',
+        id:'c04', titulo:'/cartera — ranking e invariancia', estado:'hecho',
         sesion:'C3', talle:'L', issue:3, trat:'directo',
         planteamiento:'El worklist rankea ENTRE proyectos con orden determinístico: 5 niveles (auditoría roja > encargo escalado > PR esperando firma > VENCIDO > resto) y desempate estable por nombre — para que <b>dos máquinas con el mismo roster den el mismo tope</b> (el roster manda, no el disco; GitHub es la verdad).',
-        hallazgo:'El texto cubre los criterios 1 y 4 de la ficha, incluida la restricción de no priorizar fino dentro de un repo. Sin corrida: ni los 3 repos sembrados en 3 estados (criterio 1) ni la prueba de dos «máquinas» (criterio 4).',
+        hallazgo:'<b>CERRADO C3 (2026-07-23):</b> criterio 1 verificado con la flota REAL en ≥3 estados (PR esperando firma arriba, VENCIDOs al medio, verde abajo — evidencia trazable en cada ítem); criterio 4 con dos corridas independientes desde cwd distintos: worklists IDÉNTICOS ítem por ítem, hasta en los hashes de commit citados. Evidencia: <code>c3-bateria-2026-07-23.md</code> (corridas A y B). <b>Deuda de verificación explícita:</b> el nivel 1 del ranking («auditoría roja») no se ejercitó — la flota real no tenía ninguna.',
         metodo:[
-          'Corridas sembradas de C3: (a) roster de ≥3 repos —uno con PR esperando firma, uno con auditoría roja, uno limpio— y el urgente arriba con evidencia trazable; (b) dos carpetas con distinto contenido de disco + mismo roster → la MISMA vista.',
+          'MANTENIMIENTO: el orden de 5 niveles y el desempate por nombre son contrato de invariancia — tocarlos exige re-correr las dos corridas A/B.',
+          'Pendiente de fondo (sin encargo): un fixture con auditoría ROJA para ejercitar el nivel 1 del ranking.'
         ],
-        pend:[
-          {id:'p-corrida-rank-invariancia', t:'Corridas sembradas de los criterios 1 y 4', v:'3 repos en 3 estados rankeados con evidencia + invariancia entre dos «máquinas»'}
-        ],
+        pend:[],
         refs:[], prereq:['C1']
       },
       {
-        id:'c05', titulo:'Panel HTML worklist-first', estado:'curso',
+        id:'c05', titulo:'Panel HTML worklist-first', estado:'hecho',
         sesion:'C2', talle:'S', issue:2, trat:'directo',
         planteamiento:'La salida visual con la salvaguarda anti-«dashboard bonito» firmada en la ficha: worklist accionable ARRIBA, cada rojo linkea a su evidencia o comando, etiquetas fresco/vencido visibles, archivo escrito FUERA de todo repo.',
-        hallazgo:'<b>Drift real:</b> la ficha declara el panel como parte de la SALIDA (§3, decisión §4, criterio 5); el comando lo degrada a «opcional». Si no se emite, el criterio 5 es incumplible. Las salvaguardas están completas — lo que falta es la obligatoriedad. Fix directo: alinear el comando con la letra firmada.',
+        hallazgo:'<b>CERRADO C3 (2026-07-23):</b> criterio 5 verificado — panel real emitido en <code>~/.claude/cartera-out/cartera-2026-07-23.html</code> (fuera de todo repo, chequeado con <code>git rev-parse --is-inside-work-tree</code>): worklist arriba, cada ítem con evidencia linkeada, etiquetas fresco/vencido. Cero escrituras en repos ajenos verificado post-corrida (working trees limpios en toda la flota). La obligatoriedad quedó fijada en C2.',
         metodo:[
-          'C2: cambiar «opcional» por salida obligatoria de toda corrida completa de /cartera (la ficha ya lo firma — no hay decisión nueva).',
-          'C3: corrida del criterio 5 — panel abierto con worklist arriba, links funcionales en cada rojo, cero escrituras en repos ajenos.'
+          'MANTENIMIENTO: el panel es parte de la SALIDA firmada — solo una corrida FILTRADA puede omitirlo, diciéndolo. El archivo jamás se escribe dentro de un repo.'
         ],
-        pend:[
-          {id:'p-corrida-panel', t:'Corrida sembrada del criterio 5', v:'panel con worklist arriba + links + cero escrituras ajenas, verificado'}
-        ],
+        pend:[],
         refs:[], prereq:['C1']
       }
     ]
@@ -489,17 +479,11 @@ const DATA = [
 ];
 
 const DEBT = [
-  {t:'Deuda de verificación: TOTAL — los 5 criterios sin corrida', d:'La obra está escrita y es coherente, pero <b>ningún criterio de aceptación de la ficha tiene evidencia de corrida</b>: ni los 3 repos sembrados (c1), ni el snapshot stale (c2), ni el propone-sin-sumar (c3), ni la invariancia (c4), ni el panel (c5). En un plugin markdown-puro la corrida sembrada es el ÚNICO gate real (lección de batuta/S09). Hasta C3, todo el proyecto es texto sin demostrar.', sev:'stop'},
-  {t:'El install documentado no funciona', d:'README y criterio S01 prometen <code>/plugin install cartera@fede-tools</code>; el marketplace no tiene la entrada. Se cierra en C1 con el alta + install limpio verificado.', sev:'stop'},
-  {t:'Drift plano↔obra en cinco puntos', d:'La cabecera declara «S01 pendiente» con la obra S01–S04 escrita; org fantasma en §3; 4 capacidades sin declarar; divergencia de descubrimiento; decisión de marketplace solo en README. Todo va a C1 (reconciliación con ratificaciones firmadas).', sev:'warn'},
-  {t:'Warning de validate: un comando sin frontmatter', d:'<code>claude plugin validate</code> pasa con warning — un comando sin bloque YAML (sin description). Fix de una línea en C1.', sev:'warn'}
+  {t:'Nivel «auditoría roja» del ranking sin ejercitar', d:'La batería de C3 corrió contra la flota REAL (decisión de Fede) y ningún proyecto tenía auditoría en rojo, así que el nivel 1 del ranking quedó sin evidencia de corrida. Deuda de verificación explícita: un fixture con auditoría ROJA cuando se toque el ranking, o en la próxima corrida real que lo presente.', sev:'warn'}
 ];
 
-const PLAN = [
-  {s:'C1', o:'Instalable de verdad + plano reconciliado', b:'c01', issue:1, talle:'M', trat:'directo', pre:'— (arranca ya; el alta al marketplace lleva PR firmado en claude-audit-tracker)'},
-  {s:'C2', o:'Panel HTML obligatorio (alinear comando con la ficha)', b:'c05', issue:2, talle:'S', trat:'directo', pre:'C1 (#1)'},
-  {s:'C3', o:'Batería de verificación: los 5 criterios con corridas sembradas', b:'c04', issue:3, talle:'L', trat:'directo', pre:'C1 (#1) · C2 (#2) — patrón S09 de batuta: fixtures reproducibles + corridas reales'}
-];
+/* Plan COMPLETO: C1, C2 y C3 cerradas y verificadas — 2026-07-23. */
+const PLAN = [];
 
 /* Recorridos de un dato punta a punta. Compartidos por Stack y Tests. */
 const FLOWS = [
@@ -512,8 +496,8 @@ const FLOWS = [
 
 const STACK = [
   {capa:'El producto (markdown puro)', items:[
-    {n:'/cartera', rol:'Worklist priorizado entre proyectos + panel HTML', con:'Lee roster + GitHub; jamás escribe en repos', warn:'Panel degradado a «opcional» — drift contra la ficha (C2)'},
-    {n:'/cartera-roster', rol:'Descubre candidatos en disco y los propone; el humano confirma', con:'Única escritura permitida: el roster canónico', warn:'Sin frontmatter o con warning de validate (C1)'}
+    {n:'/cartera', rol:'Worklist priorizado entre proyectos + panel HTML obligatorio', con:'Lee roster + GitHub; jamás escribe en repos', warn:''},
+    {n:'/cartera-roster', rol:'Descubre candidatos en disco y los propone; el humano confirma', con:'Única escritura permitida: el roster canónico', warn:''}
   ]},
   {capa:'Fuentes de verdad', items:[
     {n:'GitHub (gh, read-only)', rol:'La verdad del estado: PRs, issues, commits, frescura del tracker', con:'Allowlist explícita: list/view/api GET; prohibido todo lo que muta', warn:''},
@@ -521,8 +505,8 @@ const STACK = [
     {n:'Snapshot local', rol:'<code>.claude/audit-tracker-state.json</code> — pista de BAJA confianza', con:'Solo cache con caveat de frescura; jamás veredicto', warn:'Gitignoreado y per-máquina: por eso el disco miente'}
   ]},
   {capa:'Distribución y calidad', items:[
-    {n:'Marketplace fede-tools', rol:'El catálogo único del taller (decisión en README, a ratificar en §4)', con:'cartera@fede-tools — entrada AUSENTE hoy', warn:'El install documentado falla: alta pendiente (C1)'},
-    {n:'Corridas sembradas', rol:'El único gate real del proyecto (markdown puro)', con:'Fixtures por criterio, patrón S09 de batuta', warn:'Cero corridas — toda la batería es C3'}
+    {n:'Marketplace fede-tools', rol:'El catálogo único del taller (ratificado en FICHA §4)', con:'cartera@fede-tools — alta mergeada (audit-tracker#34), install limpio verde', warn:''},
+    {n:'Corridas reales', rol:'El único gate real del proyecto (markdown puro)', con:'Batería 5/5 contra la flota real — c3-bateria-2026-07-23.md', warn:'Nivel «auditoría roja» del ranking sin ejercitar'}
   ]}
 ];
 
@@ -544,21 +528,28 @@ const TESTS = {
   gates: [
     {n:'claude plugin validate', cmd:'claude plugin validate plugins/cartera', est:'verde', nota:'PASA con 1 warning (frontmatter faltante en un comando) — 2026-07-23. El warning se cierra en C1.'},
     {n:'Install limpio', cmd:'CLAUDE_CONFIG_DIR=<perfil-virgen> claude plugin install cartera@fede-tools', est:'verde', nota:'<b>VERDE desde C1 (2026-07-23):</b> alta mergeada (audit-tracker#34) + install limpio verificado en perfil virgen (cartera 0.1.0, EXIT 0). validate sin warnings.'},
-    {n:'Corrida sembrada', cmd:'fixtures por criterio + corrida de /cartera y /cartera-roster', est:'rojo', nota:'<b>El único gate real del producto y no existe ninguna.</b> Los 5 criterios de la ficha sin evidencia — toda la batería es C3 (patrón S09 de batuta).'}
+    {n:'Corrida real de la batería', cmd:'docs/audits/c3-bateria-2026-07-23.md + c3-corridas/*.txt', est:'verde', nota:'<b>VERDE desde C3 (2026-07-23):</b> los 5 criterios con corridas REALES contra la flota del taller (decisión de Fede: flota real, no repos sembrados). Corridas A/B idénticas hasta en los hashes. Salvedad: nivel «auditoría roja» del ranking sin ejercitar (ver deuda).'}
   ],
-  flows: FLOWS.map(f => ({id:f.id, t:f.t, pill:'rojo', test:'Sin corrida que lo clave. Se clava en C3 con su fixture sembrado.'})),
+  flows: [
+    {id:'f1', t:'Un repo entra al roster', pill:'verde', test:'C3 en vivo: primer padrón (16 carpetas) + prueba-c3-nuevo PROPUESTO sin escribir; el roster existió recién tras el OK de Fede — c3-roster-output.txt, c3-roster2-output.txt.'},
+    {id:'f2', t:'El worklist se arma', pill:'verde', test:'C3 corridas A/B: capa dura vía gh (PR #8 esperando firma detectado, frescura por commits), ranking de 5 niveles con evidencia #PR/commit — c3-cartera-A/B-output.txt.'},
+    {id:'f3', t:'Un verde falso muere en la puerta', pill:'verde', test:'C3: 5 VENCIDOS honestos con disparador citado y leyenda «corré /audit-tracker acá»; verde solo doc-arquitecto (todas las fuentes confirman) — c3-bateria-2026-07-23.md.'},
+    {id:'f4', t:'Dos máquinas, una sola vista', pill:'verde', test:'C3: dos corridas independientes desde cwd distintos → worklists IDÉNTICOS ítem por ítem, mismos hashes citados — corridas A y B.'},
+    {id:'f5', t:'El panel empuja a actuar', pill:'verde', test:'C3: panel real en ~/.claude/cartera-out/ (fuera de todo repo), worklist arriba, links de evidencia, cero escrituras ajenas verificado post-corrida.'}
+  ],
   contrato: [
-    {b:'c01', bt:'Instalabilidad (S01)', total:1, clavados:0, nota:'El criterio «/plugin install funciona» es clavable con el install limpio en perfil virgen (patrón S01 de batuta). Hoy: ROJO — no hay entrada en el marketplace.'},
-    {b:'c02', bt:'/cartera-roster', total:1, clavados:0, nota:'Criterio 3 (propone sin sumar): fixture = repo nuevo sembrado; verificación = roster intacto hasta el OK. Sin corrida.'},
-    {b:'c03', bt:'Capa dura + VENCIDO', total:1, clavados:0, nota:'Criterio 2 (VENCIDO nunca verde): fixture = snapshot stale sembrado. Sin corrida. Es LA regla de identidad del producto — mientras no esté clavada, el produto entero es una promesa.'},
-    {b:'c04', bt:'Ranking e invariancia', total:2, clavados:0, nota:'Criterios 1 (3 repos en 3 estados, urgente arriba, evidencia trazable) y 4 (dos «máquinas», misma vista). Los fixtures más caros de la batería.'},
-    {b:'c05', bt:'Panel worklist-first', total:1, clavados:0, nota:'Criterio 5 (worklist arriba + links + cero escrituras ajenas). Antes de clavar: C2 tiene que volver el panel obligatorio, si no el criterio es incumplible.'}
+    {b:'c01', bt:'Instalabilidad (S01)', total:1, clavados:1, nota:'VERDE desde C1: install limpio en perfil virgen (cartera 0.1.0, EXIT 0) + validate sin warnings.'},
+    {b:'c02', bt:'/cartera-roster', total:1, clavados:1, nota:'VERDE desde C3: propone-sin-sumar verificado en vivo (roster intacto hasta la confirmación).'},
+    {b:'c03', bt:'Capa dura + VENCIDO', total:1, clavados:1, nota:'VERDE desde C3: 5 VENCIDOS honestos contra la flota real, cero verdes cacheados. La regla de identidad del producto quedó clavada.'},
+    {b:'c04', bt:'Ranking e invariancia', total:2, clavados:2, nota:'VERDE desde C3: criterios 1 y 4 clavados con corridas A/B. Salvedad explícita: nivel «auditoría roja» sin ejercitar (la flota real no tenía ninguna) — ver deuda.'},
+    {b:'c05', bt:'Panel worklist-first', total:1, clavados:1, nota:'VERDE desde C3: panel emitido fuera de repo con worklist arriba + links + cero escrituras ajenas.'}
   ]
 };
 
 const REFS = [];
 
 const CHANGELOG = [
+  {f:'2026-07-23', t:'🏆 C3 cerrada — PLAN COMPLETO 3/3: la batería 5/5 contra la flota real', d:'Re-auditoría tras el merge del <b>PR #8</b> por Fede (hifede1, 17:05 UTC — cierra el issue #3). <b>Los 5 criterios de la FICHA verificados con corridas REALES</b> contra la flota del taller: (1) ranking con evidencia trazable, (2) 5 VENCIDOS honestos sin un solo verde cacheado, (3) roster que propone sin sumar (verificado en vivo con <code>prueba-c3-nuevo</code>), (4) invariancia entre dos corridas independientes — idénticas hasta en los hashes, (5) panel fuera de repo con cero escrituras ajenas. Evidencia: <code>c3-bateria-2026-07-23.md</code> + 4 transcripts. Los 5 checkboxes del §6 de la FICHA marcados. c02–c05 pasan a HECHO en modo mantenimiento; CLOSED_COUNT 5→9. Se limpian de DEBT tres ítems que C1 ya había cerrado (install, drifts del plano, warning de validate) y queda UNA deuda explícita: el nivel «auditoría roja» del ranking sin ejercitar. <b>El plan de cartera está completo — el producto queda en mantenimiento.</b>'},
   {f:'2026-07-23', t:'✅ C1 + C2 cerradas: instalable de verdad, plano reconciliado, panel obligatorio', d:'Re-auditoría tras los PRs <b>#5</b>, <b>#6</b> y <b>audit-tracker#34</b>, los tres mergeados por Fede. <b>C1</b>: cartera en el marketplace fede-tools (install limpio VERDE en perfil virgen), frontmatter en AMBOS comandos (validate sin warnings), FICHA reconciliada — cabecera real, org fantasma fuera, <b>6 ratificaciones firmadas</b> en §4. <b>C2</b>: el panel HTML pasó de «opcional» a OBLIGATORIO en toda corrida completa. Quedan las corridas de C3 — la batería de los 5 criterios contra la flota REAL (decisión de Fede: evidencia real, no repos sembrados).'},
   {f:'2026-07-23', t:'🏁 Auditoría inicial y despacho de la cola', d:'Primera auditoría de <code>claude-cartera</code>, disparada por el camino de <b>batuta</b> (que va a dirigir esta obra y necesita el <code>estado.json</code> + la cola). Estado real: <b>la obra está mucho más adelantada de lo que el plano declara</b> — los dos comandos cubren en texto S01–S04 con calidad (ranking determinístico, regla VENCIDO operacionalizada, read-only con allowlist, propone-sin-sumar), pero <b>nada está verificado</b> (5/5 criterios sin corrida) y <b>el plugin no es instalable</b> (sin entrada en el marketplace — el install del README falla). Gates corridos: validate PASA con warning de frontmatter; install limpio ROJO. Cinco drifts plano↔obra detectados (cabecera «S01 pendiente», org fantasma, 4 capacidades sin declarar, divergencia de descubrimiento, decisión de marketplace solo en README). Plan: <b>C1</b> instalable + plano reconciliado · <b>C2</b> panel obligatorio · <b>C3</b> batería de los 5 criterios. Calibración heredada del taller: sesiones S/M/L · Fede + esta máquina · tratamiento mixto · <b>modo orquestado</b> (cola en Issues #1–#3).'}
 ];
