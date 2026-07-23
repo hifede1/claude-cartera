@@ -49,11 +49,13 @@
 
 ## 6. Criterios de aceptación
 
-- [ ] Con un roster de ≥3 repos de prueba (uno con PR esperando firma, uno con auditoría roja, uno limpio), el worklist los rankea y ubica el trabajo urgente arriba, con evidencia trazable a su fuente (issue/PR/tracker).
-- [ ] Un repo cuyo tracker/estado está vencido aparece como "evidencia VENCIDA — corré /audit-tracker acá", NUNCA como verde (repo de prueba con snapshot stale sembrado).
-- [ ] `/cartera-roster` descubre un repo nuevo sembrado en el disco y lo PROPONE sin sumarlo hasta la confirmación del humano.
-- [ ] Corrida en dos "máquinas" (dos carpetas con distinto contenido en disco pero el mismo roster), la vista de cartera es la MISMA (el roster manda, no el disco).
-- [ ] El panel HTML abre con el worklist accionable arriba y cada ítem rojo linkea a su evidencia o comando; ninguna acción de escritura sobre repos ajenos ocurre en toda la corrida.
+> Verificados el 2026-07-23 con corridas reales contra la flota — evidencia: `docs/audits/c3-bateria-2026-07-23.md` (transcripts en `c3-corridas/`). La marca la firma el merge del dueño del PR #8.
+
+- [x] Con un roster de ≥3 repos de prueba (uno con PR esperando firma, uno con auditoría roja, uno limpio), el worklist los rankea y ubica el trabajo urgente arriba, con evidencia trazable a su fuente (issue/PR/tracker).
+- [x] Un repo cuyo tracker/estado está vencido aparece como "evidencia VENCIDA — corré /audit-tracker acá", NUNCA como verde (repo de prueba con snapshot stale sembrado).
+- [x] `/cartera-roster` descubre un repo nuevo sembrado en el disco y lo PROPONE sin sumarlo hasta la confirmación del humano.
+- [x] Corrida en dos "máquinas" (dos carpetas con distinto contenido en disco pero el mismo roster), la vista de cartera es la MISMA (el roster manda, no el disco).
+- [x] El panel HTML abre con el worklist accionable arriba y cada ítem rojo linkea a su evidencia o comando; ninguna acción de escritura sobre repos ajenos ocurre en toda la corrida.
 
 ## 7. Plan de construcción
 
