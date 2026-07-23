@@ -2,12 +2,12 @@
   "schema_version": "1.0",
   "proyecto": "claude-cartera",
   "last_audit": "2026-07-23",
-  "closed_count": 5,
+  "closed_count": 9,
   "calibracion": {
     "unidad": "sesiones (~2-4h), talla S/M/L",
     "actores": "Fede + una máquina (esta)",
     "metodologia": "mixta (SDD solo donde hay diseño que fijar; lo mecánico directo)",
-    "loop": "orquestado (despacho activo — cola en Issues #1–#3)"
+    "loop": "orquestado (despacho activo — cola en Issues #1–#3, las tres cerradas)"
   },
   "bloques": [
     {
@@ -21,90 +21,50 @@
     {
       "id": "c02",
       "nombre": "/cartera-roster — descubrir y proponer",
-      "zona": "La obra escrita — completa en texto, cero verificada",
-      "estado": "curso",
-      "resumen": "Texto completo y coherente (propone sin sumar; el roster manda). Sin corrida del criterio 3. Drift leve a ratificar: enumera todo vs «repos que usan la metodología».",
-      "pendientes": [
-        {
-          "id": "p-corrida-roster",
-          "txt": "Corrida sembrada del criterio 3 (propone sin sumar hasta confirmación)",
-          "sesion": "C3"
-        }
-      ]
+      "zona": "La obra escrita — verificada con corridas reales (C3)",
+      "estado": "hecho",
+      "resumen": "CERRADA C3: criterio 3 verificado en vivo — primer padrón (16 carpetas) + prueba-c3-nuevo propuesto sin escribir; el roster existió recién tras la confirmación de Fede.",
+      "pendientes": []
     },
     {
       "id": "c03",
       "nombre": "/cartera — capa dura y regla VENCIDO",
-      "zona": "La obra escrita — completa en texto, cero verificada",
-      "estado": "curso",
-      "resumen": "«Evidencia VENCIDA nunca verde cacheado» operacionalizada (4 disparadores, verde solo si todas confirman, allowlist read-only). Sin corrida del criterio 2.",
-      "pendientes": [
-        {
-          "id": "p-corrida-vencido",
-          "txt": "Corrida sembrada del criterio 2 (snapshot stale → VENCIDO, jamás verde)",
-          "sesion": "C3"
-        }
-      ]
+      "zona": "La obra escrita — verificada con corridas reales (C3)",
+      "estado": "hecho",
+      "resumen": "CERRADA C3: criterio 2 verificado contra la flota real — 5 VENCIDOS honestos con disparador citado, cero verdes cacheados.",
+      "pendientes": []
     },
     {
       "id": "c04",
       "nombre": "/cartera — ranking e invariancia",
-      "zona": "La obra escrita — completa en texto, cero verificada",
-      "estado": "curso",
-      "resumen": "Rankeo determinístico de 5 niveles con desempate estable (misma vista entre máquinas). Sin corridas de los criterios 1 y 4.",
-      "pendientes": [
-        {
-          "id": "p-corrida-rank-invariancia",
-          "txt": "Corridas sembradas de los criterios 1 (3 repos en 3 estados) y 4 (invariancia entre máquinas)",
-          "sesion": "C3"
-        }
-      ]
+      "zona": "La obra escrita — verificada con corridas reales (C3)",
+      "estado": "hecho",
+      "resumen": "CERRADA C3: criterios 1 y 4 verificados — ranking con evidencia trazable + dos corridas independientes idénticas hasta en los hashes. Deuda explícita: nivel «auditoría roja» sin ejercitar.",
+      "pendientes": []
     },
     {
       "id": "c05",
       "nombre": "Panel HTML worklist-first",
-      "zona": "La obra escrita — completa en texto, cero verificada",
-      "estado": "curso",
-      "resumen": "C2 cerrada: panel OBLIGATORIO en corrida completa. Falta la corrida del criterio 5 (C3).",
-      "pendientes": [
-        {
-          "id": "p-corrida-panel",
-          "txt": "Corrida sembrada del criterio 5 (worklist arriba + links + cero escrituras ajenas)",
-          "sesion": "C3"
-        }
-      ]
+      "zona": "La obra escrita — verificada con corridas reales (C3)",
+      "estado": "hecho",
+      "resumen": "CERRADA C2+C3: panel obligatorio (C2) y criterio 5 verificado (C3) — emitido fuera de repo, worklist arriba, cero escrituras ajenas.",
+      "pendientes": []
     },
     {
       "id": "c06",
       "nombre": "Reconciliación de la FICHA",
       "zona": "El plano — reconciliar lo firmado con lo real",
       "estado": "hecho",
-      "resumen": "CERRADA C1: FICHA reconciliada — cabecera real, org fuera, 6 ratificaciones firmadas.",
+      "resumen": "CERRADA C1: FICHA reconciliada — cabecera real, org fuera, 6 ratificaciones firmadas. Los 5 checkboxes del §6 marcados en C3.",
       "pendientes": []
     }
   ],
-  "plan": [
-    {
-      "sesion": "C3",
-      "titulo": "Batería de verificación: los 5 criterios con corridas sembradas",
-      "estimacion": 1,
-      "deps": [
-        "C1",
-        "C2"
-      ],
-      "cierra": [
-        "p-corrida-roster",
-        "p-corrida-vencido",
-        "p-corrida-rank-invariancia",
-        "p-corrida-panel"
-      ]
-    }
-  ],
+  "plan": [],
   "decisiones_pendientes": [],
   "referencias": [],
   "referencias_faltantes": [],
   "deuda": [
-    "Deuda de verificación: los 5 criterios sin corrida — C3 en ejecución contra la flota real",
-    "C1 y C2 cerradas y verificadas 2026-07-23"
+    "Nivel «auditoría roja» del ranking sin ejercitar — la flota real no tenía ninguna; fixture rojo pendiente si se toca el ranking",
+    "PLAN COMPLETO 2026-07-23: C1, C2 y C3 cerradas y verificadas (PRs #5, #6, #8 mergeados por Fede) — producto en mantenimiento"
   ]
 }
