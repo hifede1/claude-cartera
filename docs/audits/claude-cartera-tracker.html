@@ -385,13 +385,11 @@
    ========================================================================== */
 
 const LAST_AUDIT = '2026-07-23';
-const CLOSED_COUNT = 0;              // primera auditoría — nada cerrado y verificado todavía
+const CLOSED_COUNT = 5;              // C1 (4 pendientes) + C2 (1) cerradas y verificadas 2026-07-23 — PRs #5, #6, audit-tracker#34 mergeados
 const REPO = 'hifede1/claude-cartera';
 
 /* Estimación: talle S / M / L por pendiente (calibración heredada del taller). */
 const EST = {
-  'p-alta-marketplace':'M','p-frontmatter':'S','p-install-limpio':'S','p-reconciliar-ficha':'M',
-  'p-panel-obligatorio':'S',
   'p-corrida-roster':'M','p-corrida-vencido':'M','p-corrida-rank-invariancia':'L','p-corrida-panel':'S'
 };
 
@@ -399,7 +397,7 @@ const DATA = [
   {
     zona: 'Cimiento — que exista de verdad',
     bloques: [{
-      id: 'c01', titulo: 'Instalabilidad (S01 de la ficha)', estado: 'curso',
+      id: 'c01', titulo: 'Instalabilidad (S01 de la ficha)', estado: 'hecho',
       sesion: 'C1', talle: 'M', issue: 1, trat: 'directo',
       planteamiento: 'El criterio S01 de la ficha es «<code>/plugin install</code> funciona» — y hoy <b>falla</b>: el README manda instalar <code>cartera@fede-tools</code> pero el marketplace de <code>claude-audit-tracker</code> NO tiene entrada para cartera. Los archivos del plugin existen y validan; el vehículo de distribución no.',
       hallazgo: '<code>claude plugin validate</code> PASA con un warning real: un comando sin frontmatter YAML (sin <code>description</code> — el slash command queda mudo en el autocompletado). El install-por-directorio carga; el install-por-marketplace no existe. Mismo patrón que tuvo batuta antes de su alta (PR audit-tracker#33): la lección de la URL HTTPS completa ya está aprendida.',
@@ -409,11 +407,7 @@ const DATA = [
         'Verificar con install limpio REAL: perfil virgen vía <code>CLAUDE_CONFIG_DIR</code> → marketplace add → <code>plugin install cartera@fede-tools</code> → EXIT 0 (criterio S01, patrón S01-de-batuta).'
       ],
       code: 'claude plugin marketplace add hifede1/claude-audit-tracker\nclaude plugin install cartera@fede-tools',
-      pend: [
-        {id:'p-alta-marketplace', t:'Alta de cartera en el marketplace fede-tools', v:'la entrada existe en marketplace.json (PR firmado y mergeado en claude-audit-tracker)'},
-        {id:'p-frontmatter', t:'Frontmatter YAML en el comando que no lo tiene', v:'claude plugin validate pasa SIN warnings'},
-        {id:'p-install-limpio', t:'Install limpio verificado', v:'perfil virgen → install cartera@fede-tools → EXIT 0 y comandos listados'}
-      ],
+      pend: [],
       refs: [], prereq: []
     }]
   },
@@ -471,7 +465,6 @@ const DATA = [
           'C3: corrida del criterio 5 — panel abierto con worklist arriba, links funcionales en cada rojo, cero escrituras en repos ajenos.'
         ],
         pend:[
-          {id:'p-panel-obligatorio', t:'El panel deja de ser «opcional»', v:'el comando lo emite en toda corrida completa, alineado con FICHA §3/§4/criterio 5'},
           {id:'p-corrida-panel', t:'Corrida sembrada del criterio 5', v:'panel con worklist arriba + links + cero escrituras ajenas, verificado'}
         ],
         refs:[], prereq:['C1']
@@ -481,7 +474,7 @@ const DATA = [
   {
     zona: 'El plano — reconciliar lo firmado con lo real',
     bloques: [{
-      id:'c06', titulo:'Reconciliación de la FICHA', estado:'curso',
+      id:'c06', titulo:'Reconciliación de la FICHA', estado:'hecho',
       sesion:'C1', talle:'M', issue:1, trat:'directo',
       planteamiento:'La ficha VIGENTE describe un estado de obra que no es real y arrastra piezas fantasma. El plano es el contrato: si miente, todo lo demás audita contra la cosa equivocada. <b>Drift doc↔código es hallazgo de primera clase</b> — acá hay cinco.',
       hallazgo:'(1) «Construcción: S01 pendiente» pero la obra ya cubre S01–S04 en texto (commit 39199ef, ANTERIOR a la firma). (2) Entrada «+ org de GitHub» en §3 que el propio §5 excluye — la obra la ignora con razón. (3) Cuatro capacidades reales sin declarar: taxonomía propio/vendored/desconocido, filtro por $ARGUMENTS, umbral de frescura 14 días, convención «✅ validado». (4) «Descubre repos que usan la metodología» vs enumerar-todo del comando. (5) La decisión del marketplace único (catálogo fede-tools) vive solo en el README, no en §4.',
@@ -489,9 +482,7 @@ const DATA = [
         'Editar la FICHA: línea de construcción real, quitar la org fantasma, subir las 4 capacidades y la divergencia de descubrimiento a §4 como decisiones RATIFICADAS (la firma llega con el merge del PR de C1 — patrón 018: el merge del dueño ES el acto).',
         'Nada de esto se decide solo: el PR presenta cada ratificación por separado en su descripción, para que la firma sea informada.'
       ],
-      pend:[
-        {id:'p-reconciliar-ficha', t:'FICHA reconciliada con la obra real', v:'cero drift entre §3/§4/§5/cabecera y los comandos; ratificaciones listadas en el PR firmado'}
-      ],
+      pend:[],
       refs:[], prereq:[]
     }]
   }
@@ -552,7 +543,7 @@ const DECISIONS_EXTRA = [];
 const TESTS = {
   gates: [
     {n:'claude plugin validate', cmd:'claude plugin validate plugins/cartera', est:'verde', nota:'PASA con 1 warning (frontmatter faltante en un comando) — 2026-07-23. El warning se cierra en C1.'},
-    {n:'Install limpio', cmd:'CLAUDE_CONFIG_DIR=<perfil-virgen> claude plugin install cartera@fede-tools', est:'rojo', nota:'<b>Falla hoy: cartera no está en el marketplace.</b> Es el criterio S01 de la ficha — se cierra en C1 con el alta + verificación real.'},
+    {n:'Install limpio', cmd:'CLAUDE_CONFIG_DIR=<perfil-virgen> claude plugin install cartera@fede-tools', est:'verde', nota:'<b>VERDE desde C1 (2026-07-23):</b> alta mergeada (audit-tracker#34) + install limpio verificado en perfil virgen (cartera 0.1.0, EXIT 0). validate sin warnings.'},
     {n:'Corrida sembrada', cmd:'fixtures por criterio + corrida de /cartera y /cartera-roster', est:'rojo', nota:'<b>El único gate real del producto y no existe ninguna.</b> Los 5 criterios de la ficha sin evidencia — toda la batería es C3 (patrón S09 de batuta).'}
   ],
   flows: FLOWS.map(f => ({id:f.id, t:f.t, pill:'rojo', test:'Sin corrida que lo clave. Se clava en C3 con su fixture sembrado.'})),
@@ -568,6 +559,7 @@ const TESTS = {
 const REFS = [];
 
 const CHANGELOG = [
+  {f:'2026-07-23', t:'✅ C1 + C2 cerradas: instalable de verdad, plano reconciliado, panel obligatorio', d:'Re-auditoría tras los PRs <b>#5</b>, <b>#6</b> y <b>audit-tracker#34</b>, los tres mergeados por Fede. <b>C1</b>: cartera en el marketplace fede-tools (install limpio VERDE en perfil virgen), frontmatter en AMBOS comandos (validate sin warnings), FICHA reconciliada — cabecera real, org fantasma fuera, <b>6 ratificaciones firmadas</b> en §4. <b>C2</b>: el panel HTML pasó de «opcional» a OBLIGATORIO en toda corrida completa. Quedan las corridas de C3 — la batería de los 5 criterios contra la flota REAL (decisión de Fede: evidencia real, no repos sembrados).'},
   {f:'2026-07-23', t:'🏁 Auditoría inicial y despacho de la cola', d:'Primera auditoría de <code>claude-cartera</code>, disparada por el camino de <b>batuta</b> (que va a dirigir esta obra y necesita el <code>estado.json</code> + la cola). Estado real: <b>la obra está mucho más adelantada de lo que el plano declara</b> — los dos comandos cubren en texto S01–S04 con calidad (ranking determinístico, regla VENCIDO operacionalizada, read-only con allowlist, propone-sin-sumar), pero <b>nada está verificado</b> (5/5 criterios sin corrida) y <b>el plugin no es instalable</b> (sin entrada en el marketplace — el install del README falla). Gates corridos: validate PASA con warning de frontmatter; install limpio ROJO. Cinco drifts plano↔obra detectados (cabecera «S01 pendiente», org fantasma, 4 capacidades sin declarar, divergencia de descubrimiento, decisión de marketplace solo en README). Plan: <b>C1</b> instalable + plano reconciliado · <b>C2</b> panel obligatorio · <b>C3</b> batería de los 5 criterios. Calibración heredada del taller: sesiones S/M/L · Fede + esta máquina · tratamiento mixto · <b>modo orquestado</b> (cola en Issues #1–#3).'}
 ];
 

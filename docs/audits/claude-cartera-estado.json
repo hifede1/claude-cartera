@@ -2,7 +2,7 @@
   "schema_version": "1.0",
   "proyecto": "claude-cartera",
   "last_audit": "2026-07-23",
-  "closed_count": 0,
+  "closed_count": 5,
   "calibracion": {
     "unidad": "sesiones (~2-4h), talla S/M/L",
     "actores": "Fede + una máquina (esta)",
@@ -14,13 +14,9 @@
       "id": "c01",
       "nombre": "Instalabilidad (S01 de la ficha)",
       "zona": "Cimiento — que exista de verdad",
-      "estado": "curso",
-      "resumen": "El plugin valida (1 warning de frontmatter) pero NO está en el marketplace fede-tools: el install documentado falla. Criterio S01 rojo.",
-      "pendientes": [
-        { "id": "p-alta-marketplace", "txt": "Alta de cartera en el marketplace fede-tools (PR firmado en claude-audit-tracker)", "sesion": "C1" },
-        { "id": "p-frontmatter", "txt": "Frontmatter YAML en el comando que no lo tiene (validate sin warnings)", "sesion": "C1" },
-        { "id": "p-install-limpio", "txt": "Install limpio verificado en perfil virgen (EXIT 0)", "sesion": "C1" }
-      ]
+      "estado": "hecho",
+      "resumen": "CERRADA C1: en el marketplace, validate sin warnings, install limpio verificado.",
+      "pendientes": []
     },
     {
       "id": "c02",
@@ -29,7 +25,11 @@
       "estado": "curso",
       "resumen": "Texto completo y coherente (propone sin sumar; el roster manda). Sin corrida del criterio 3. Drift leve a ratificar: enumera todo vs «repos que usan la metodología».",
       "pendientes": [
-        { "id": "p-corrida-roster", "txt": "Corrida sembrada del criterio 3 (propone sin sumar hasta confirmación)", "sesion": "C3" }
+        {
+          "id": "p-corrida-roster",
+          "txt": "Corrida sembrada del criterio 3 (propone sin sumar hasta confirmación)",
+          "sesion": "C3"
+        }
       ]
     },
     {
@@ -39,7 +39,11 @@
       "estado": "curso",
       "resumen": "«Evidencia VENCIDA nunca verde cacheado» operacionalizada (4 disparadores, verde solo si todas confirman, allowlist read-only). Sin corrida del criterio 2.",
       "pendientes": [
-        { "id": "p-corrida-vencido", "txt": "Corrida sembrada del criterio 2 (snapshot stale → VENCIDO, jamás verde)", "sesion": "C3" }
+        {
+          "id": "p-corrida-vencido",
+          "txt": "Corrida sembrada del criterio 2 (snapshot stale → VENCIDO, jamás verde)",
+          "sesion": "C3"
+        }
       ]
     },
     {
@@ -49,7 +53,11 @@
       "estado": "curso",
       "resumen": "Rankeo determinístico de 5 niveles con desempate estable (misma vista entre máquinas). Sin corridas de los criterios 1 y 4.",
       "pendientes": [
-        { "id": "p-corrida-rank-invariancia", "txt": "Corridas sembradas de los criterios 1 (3 repos en 3 estados) y 4 (invariancia entre máquinas)", "sesion": "C3" }
+        {
+          "id": "p-corrida-rank-invariancia",
+          "txt": "Corridas sembradas de los criterios 1 (3 repos en 3 estados) y 4 (invariancia entre máquinas)",
+          "sesion": "C3"
+        }
       ]
     },
     {
@@ -57,35 +65,46 @@
       "nombre": "Panel HTML worklist-first",
       "zona": "La obra escrita — completa en texto, cero verificada",
       "estado": "curso",
-      "resumen": "Salvaguardas anti-dashboard completas, pero el comando degrada el panel a «opcional» cuando la ficha lo exige como salida (criterio 5 incumplible así).",
+      "resumen": "C2 cerrada: panel OBLIGATORIO en corrida completa. Falta la corrida del criterio 5 (C3).",
       "pendientes": [
-        { "id": "p-panel-obligatorio", "txt": "El panel deja de ser «opcional»: salida obligatoria alineada con la ficha", "sesion": "C2" },
-        { "id": "p-corrida-panel", "txt": "Corrida sembrada del criterio 5 (worklist arriba + links + cero escrituras ajenas)", "sesion": "C3" }
+        {
+          "id": "p-corrida-panel",
+          "txt": "Corrida sembrada del criterio 5 (worklist arriba + links + cero escrituras ajenas)",
+          "sesion": "C3"
+        }
       ]
     },
     {
       "id": "c06",
       "nombre": "Reconciliación de la FICHA",
       "zona": "El plano — reconciliar lo firmado con lo real",
-      "estado": "curso",
-      "resumen": "Cinco drifts plano↔obra: cabecera «S01 pendiente» con obra S01–S04 escrita; org fantasma en §3; 4 capacidades sin declarar; divergencia de descubrimiento; decisión de marketplace solo en README.",
-      "pendientes": [
-        { "id": "p-reconciliar-ficha", "txt": "FICHA reconciliada con la obra real (ratificaciones listadas en el PR firmado)", "sesion": "C1" }
-      ]
+      "estado": "hecho",
+      "resumen": "CERRADA C1: FICHA reconciliada — cabecera real, org fuera, 6 ratificaciones firmadas.",
+      "pendientes": []
     }
   ],
   "plan": [
-    { "sesion": "C1", "titulo": "Instalable de verdad + plano reconciliado", "estimacion": 1, "deps": [], "cierra": ["p-alta-marketplace", "p-frontmatter", "p-install-limpio", "p-reconciliar-ficha"] },
-    { "sesion": "C2", "titulo": "Panel HTML obligatorio", "estimacion": 1, "deps": ["C1"], "cierra": ["p-panel-obligatorio"] },
-    { "sesion": "C3", "titulo": "Batería de verificación: los 5 criterios con corridas sembradas", "estimacion": 1, "deps": ["C1", "C2"], "cierra": ["p-corrida-roster", "p-corrida-vencido", "p-corrida-rank-invariancia", "p-corrida-panel"] }
+    {
+      "sesion": "C3",
+      "titulo": "Batería de verificación: los 5 criterios con corridas sembradas",
+      "estimacion": 1,
+      "deps": [
+        "C1",
+        "C2"
+      ],
+      "cierra": [
+        "p-corrida-roster",
+        "p-corrida-vencido",
+        "p-corrida-rank-invariancia",
+        "p-corrida-panel"
+      ]
+    }
   ],
   "decisiones_pendientes": [],
   "referencias": [],
   "referencias_faltantes": [],
   "deuda": [
-    "Deuda de verificación TOTAL: los 5 criterios de la ficha sin corrida — hasta C3 el proyecto es texto sin demostrar",
-    "El install documentado falla: cartera sin entrada en el marketplace fede-tools (C1)",
-    "Cinco drifts plano↔obra a reconciliar con ratificaciones firmadas (C1)",
-    "Warning de validate: un comando sin frontmatter YAML (C1)"
+    "Deuda de verificación: los 5 criterios sin corrida — C3 en ejecución contra la flota real",
+    "C1 y C2 cerradas y verificadas 2026-07-23"
   ]
 }
