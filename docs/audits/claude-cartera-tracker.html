@@ -1,0 +1,1109 @@
+<!--
+  ============================================================================
+  TRACKER VIVO — claude-cartera
+  ============================================================================
+  URL del artifact: https://claude.ai/code/artifact/95e4eff1-1ed3-418f-85f6-15c97a22c01a
+  ⚠️ REDEPLOY SIEMPRE A ESA MISMA URL (parámetro `url` del tool Artifact).
+     URL nueva = tracker roto: el usuario pierde sus ticks de localStorage.
+  Fuente: docs/audits/claude-cartera-tracker.html
+
+  PROTOCOLO DE ACTUALIZACIÓN (para cualquier sesión futura)
+  --------------------------------------------------------
+  1. Los DATOS viven en las constantes JS de abajo (LAST_AUDIT, DATA, DEBT, EST,
+     PLAN, CHANGELOG, CLOSED_COUNT, DECISIONS, DECISION_PENDS, TESTS, REFS).
+     La lógica de render NO se toca en una actualización normal.
+  2. Los ticks viven en localStorage con IDs ESTABLES. JAMÁS renombrar un id:
+     renombrarlo pierde el tick del usuario.
+     Semántica: ÁMBAR = marcado por el usuario, sin verificar.
+                VERDE = cerrado y verificado en re-auditoría.
+  3. Al re-auditar: re-verificar EN CÓDIGO los ámbar (jamás confiar en el tick),
+     borrar de DATA/EST/PLAN los confirmados, sumar a CLOSED_COUNT, recalcular
+     estados, entrada fechada en CHANGELOG, actualizar TESTS y REFS.
+  4. Redeploy A LA MISMA URL (parámetro `url` del tool Artifact). URL nueva =
+     tracker roto.
+  5. Commit en rama + PR. Nunca directo a main.
+  6. Validar el JS con `node --check` antes de cada deploy.
+
+  MODO ORQUESTADO ACTIVO: la cola vive en GitHub Issues (#1–#3). El equivalente
+  del ámbar es el PR esperando firma humana. Al mergear con CI verde, el ítem
+  pasa directo a verde.
+  ============================================================================
+-->
+<title>cartera · tracker de obra</title>
+
+<style>
+  :root {
+    color-scheme: light;
+    --ground:      #F5F6F9;
+    --surface:     #FFFFFF;
+    --surface-2:   #EEF0F5;
+    --ink:         #191B22;
+    --ink-soft:    #565A6B;
+    --ink-faint:   #8E93A5;
+    --rule:        #DDE0EA;
+    --accent:      #4C4FBF;
+    --accent-soft: #ECEDFB;
+    --ok:          #1F7A52;
+    --ok-soft:     #E4F2EB;
+    --warn:        #A96A05;
+    --warn-soft:   #FBF0DC;
+    --stop:        #A93226;
+    --stop-soft:   #FAE7E4;
+    --idle:        #6B7185;
+    --idle-soft:   #E8EAF0;
+
+    --f-display: ui-serif, "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif;
+    --f-body:    ui-sans-serif, -apple-system, "Segoe UI", Roboto, system-ui, sans-serif;
+    --f-mono:    ui-monospace, "SF Mono", SFMono-Regular, Menlo, Consolas, monospace;
+
+    --r: 7px;
+    --sp: 1rem;
+  }
+
+  @media (prefers-color-scheme: dark) {
+    :root {
+      color-scheme: dark;
+      --ground:      #131519;
+      --surface:     #1B1E25;
+      --surface-2:   #232733;
+      --ink:         #E7E9F0;
+      --ink-soft:    #A6ABBD;
+      --ink-faint:   #757B90;
+      --rule:        #2E3340;
+      --accent:      #9598F0;
+      --accent-soft: #262844;
+      --ok:          #5FC494;
+      --ok-soft:     #17301F;
+      --warn:        #E0AB57;
+      --warn-soft:   #33260F;
+      --stop:        #EC8478;
+      --stop-soft:   #341A18;
+      --idle:        #8A90A6;
+      --idle-soft:   #23262F;
+    }
+  }
+
+  :root[data-theme="light"] {
+    color-scheme: light;
+    --ground:#F5F6F9; --surface:#FFFFFF; --surface-2:#EEF0F5;
+    --ink:#191B22; --ink-soft:#565A6B; --ink-faint:#8E93A5; --rule:#DDE0EA;
+    --accent:#4C4FBF; --accent-soft:#ECEDFB;
+    --ok:#1F7A52; --ok-soft:#E4F2EB; --warn:#A96A05; --warn-soft:#FBF0DC;
+    --stop:#A93226; --stop-soft:#FAE7E4; --idle:#6B7185; --idle-soft:#E8EAF0;
+  }
+  :root[data-theme="dark"] {
+    color-scheme: dark;
+    --ground:#131519; --surface:#1B1E25; --surface-2:#232733;
+    --ink:#E7E9F0; --ink-soft:#A6ABBD; --ink-faint:#757B90; --rule:#2E3340;
+    --accent:#9598F0; --accent-soft:#262844;
+    --ok:#5FC494; --ok-soft:#17301F; --warn:#E0AB57; --warn-soft:#33260F;
+    --stop:#EC8478; --stop-soft:#341A18; --idle:#8A90A6; --idle-soft:#23262F;
+  }
+
+  * { box-sizing: border-box; }
+
+  body {
+    margin: 0;
+    background: var(--ground);
+    color: var(--ink);
+    font-family: var(--f-body);
+    font-size: 15px;
+    line-height: 1.55;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  .wrap { max-width: 1120px; margin: 0 auto; padding: 0 1.25rem 5rem; }
+
+  /* ---------- cabecera ---------- */
+  header.top {
+    border-bottom: 1px solid var(--rule);
+    background: var(--surface);
+    padding: 1.6rem 0 0;
+    margin-bottom: 1.75rem;
+  }
+  .brand { display: flex; align-items: baseline; gap: .7rem; flex-wrap: wrap; }
+  .brand h1 {
+    font-family: var(--f-display);
+    font-size: 1.85rem; font-weight: 600; margin: 0; letter-spacing: -.015em;
+  }
+  .brand .sub {
+    font-family: var(--f-mono); font-size: .72rem; letter-spacing: .09em;
+    text-transform: uppercase; color: var(--ink-faint);
+  }
+  .stamp {
+    margin: .35rem 0 1.1rem; color: var(--ink-soft); font-size: .86rem;
+  }
+  .stamp b { color: var(--ink); font-variant-numeric: tabular-nums; }
+
+  /* ---------- tira de resumen ---------- */
+  .strip {
+    display: grid; gap: .75rem; margin-bottom: 1.35rem;
+    grid-template-columns: repeat(auto-fit, minmax(146px, 1fr));
+  }
+  .stat {
+    background: var(--surface-2); border: 1px solid var(--rule);
+    border-radius: var(--r); padding: .65rem .8rem;
+  }
+  .stat .n {
+    font-family: var(--f-mono); font-size: 1.45rem; font-weight: 600;
+    font-variant-numeric: tabular-nums; line-height: 1.1; display: block;
+  }
+  .stat .l {
+    font-size: .71rem; text-transform: uppercase; letter-spacing: .07em;
+    color: var(--ink-faint); margin-top: .15rem; display: block;
+  }
+  .stat.is-stop .n { color: var(--stop); }
+  .stat.is-warn .n { color: var(--warn); }
+  .stat.is-ok   .n { color: var(--ok); }
+
+  .bar {
+    height: 7px; border-radius: 99px; background: var(--surface-2);
+    overflow: hidden; display: flex; margin-bottom: 1.4rem;
+    border: 1px solid var(--rule);
+  }
+  .bar i { display: block; height: 100%; }
+  .bar .g { background: var(--ok); }
+  .bar .a { background: var(--warn); }
+
+  /* ---------- tabs ---------- */
+  nav.tabs {
+    display: flex; gap: .15rem; overflow-x: auto; border-bottom: 1px solid var(--rule);
+    margin: 0 -1.25rem; padding: 0 1.25rem;
+  }
+  nav.tabs button {
+    appearance: none; background: none; border: 0; cursor: pointer;
+    font-family: inherit; font-size: .87rem; color: var(--ink-soft);
+    padding: .6rem .8rem; border-bottom: 2px solid transparent;
+    white-space: nowrap; margin-bottom: -1px;
+  }
+  nav.tabs button:hover { color: var(--ink); }
+  nav.tabs button[aria-selected="true"] {
+    color: var(--accent); border-bottom-color: var(--accent); font-weight: 600;
+  }
+  nav.tabs button:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
+
+  /* ---------- secciones ---------- */
+  .panel { display: none; padding-top: 1.6rem; }
+  .panel.on { display: block; }
+
+  h2.sec {
+    font-family: var(--f-display); font-size: 1.15rem; font-weight: 600;
+    margin: 2rem 0 .2rem; text-wrap: balance;
+  }
+  h2.sec:first-child { margin-top: 0; }
+  .sec-note { color: var(--ink-soft); font-size: .88rem; margin: 0 0 1rem; max-width: 68ch; }
+
+  .zone-label {
+    font-family: var(--f-mono); font-size: .68rem; letter-spacing: .11em;
+    text-transform: uppercase; color: var(--ink-faint);
+    border-top: 1px solid var(--rule); padding-top: .7rem; margin: 1.9rem 0 .85rem;
+  }
+
+  .grid { display: grid; gap: .8rem; grid-template-columns: repeat(auto-fill, minmax(268px, 1fr)); }
+
+  .card {
+    background: var(--surface); border: 1px solid var(--rule);
+    border-radius: var(--r); padding: .9rem .95rem; cursor: pointer;
+    display: flex; flex-direction: column; gap: .5rem; text-align: left;
+    font: inherit; color: inherit; position: relative;
+  }
+  .card:hover { border-color: var(--accent); }
+  .card:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+  .card h3 { font-size: .96rem; margin: 0; font-weight: 600; text-wrap: balance; }
+  .card .meta { font-size: .78rem; color: var(--ink-soft); display: flex; gap: .5rem; flex-wrap: wrap; }
+  .card .next { font-size: .8rem; color: var(--ink-soft); border-top: 1px dashed var(--rule); padding-top: .5rem; }
+  .card .next b { color: var(--ink); font-weight: 600; }
+
+  /* ---------- pills ---------- */
+  .pill {
+    display: inline-flex; align-items: center; gap: .3rem;
+    font-size: .7rem; font-weight: 600; letter-spacing: .03em;
+    padding: .13rem .48rem; border-radius: 99px; white-space: nowrap;
+  }
+  .pill.ok   { background: var(--ok-soft);   color: var(--ok); }
+  .pill.warn { background: var(--warn-soft); color: var(--warn); }
+  .pill.stop { background: var(--stop-soft); color: var(--stop); }
+  .pill.idle { background: var(--idle-soft); color: var(--idle); }
+  .pill.acc  { background: var(--accent-soft); color: var(--accent); }
+
+  .talle {
+    font-family: var(--f-mono); font-size: .68rem; font-weight: 700;
+    border: 1px solid var(--rule); border-radius: 4px; padding: 0 .3rem; color: var(--ink-soft);
+  }
+
+  /* ---------- ficha (dialog) ---------- */
+  dialog {
+    border: 1px solid var(--rule); border-radius: 10px; padding: 0;
+    background: var(--surface); color: var(--ink);
+    max-width: 780px; width: calc(100% - 2rem); max-height: 88vh;
+  }
+  dialog::backdrop { background: rgba(10,11,15,.55); }
+  .fx { padding: 1.4rem 1.5rem 1.6rem; overflow-y: auto; max-height: 88vh; }
+  .fx h3 { font-family: var(--f-display); font-size: 1.3rem; margin: 0 0 .3rem; text-wrap: balance; }
+  .fx .fx-meta { display: flex; gap: .45rem; flex-wrap: wrap; margin-bottom: 1.1rem; }
+  .fx h4 {
+    font-size: .74rem; text-transform: uppercase; letter-spacing: .08em;
+    color: var(--ink-faint); margin: 1.4rem 0 .4rem;
+  }
+  .fx p, .fx li { font-size: .9rem; }
+  .fx p { margin: .4rem 0; max-width: 66ch; }
+  .fx ol, .fx ul { margin: .4rem 0; padding-left: 1.2rem; }
+  .fx li { margin: .25rem 0; }
+  .fx code {
+    font-family: var(--f-mono); font-size: .82em;
+    background: var(--surface-2); padding: .08em .34em; border-radius: 4px;
+  }
+  .fx pre {
+    font-family: var(--f-mono); font-size: .8rem; background: var(--surface-2);
+    border: 1px solid var(--rule); border-radius: var(--r);
+    padding: .7rem .8rem; overflow-x: auto;
+  }
+  .fx-close {
+    position: sticky; top: 0; float: right; appearance: none; cursor: pointer;
+    background: var(--surface-2); border: 1px solid var(--rule); color: var(--ink-soft);
+    border-radius: 99px; width: 28px; height: 28px; font-size: 1rem; line-height: 1;
+  }
+  .fx-close:hover { color: var(--ink); }
+
+  .crit { list-style: none; padding: 0; margin: .5rem 0; }
+  .crit li {
+    display: flex; gap: .55rem; align-items: flex-start;
+    padding: .45rem .55rem; border: 1px solid var(--rule);
+    border-radius: var(--r); margin-bottom: .35rem; background: var(--surface);
+  }
+  .crit li.amber { background: var(--warn-soft); border-color: var(--warn); }
+  .crit li.green { background: var(--ok-soft); border-color: var(--ok); }
+  .crit input { margin-top: .28rem; accent-color: var(--accent); cursor: pointer; }
+  .crit label { font-size: .875rem; cursor: pointer; flex: 1; }
+  .crit .verif { display: block; color: var(--ink-soft); font-size: .8rem; margin-top: .15rem; }
+
+  .btn {
+    appearance: none; font: inherit; font-size: .84rem; font-weight: 600;
+    background: var(--accent); color: #fff; border: 0; border-radius: var(--r);
+    padding: .5rem .85rem; cursor: pointer;
+  }
+  .btn:hover { filter: brightness(1.08); }
+  .btn.ghost { background: var(--surface-2); color: var(--ink); border: 1px solid var(--rule); }
+  .btn:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  .btn-row { display: flex; gap: .5rem; flex-wrap: wrap; margin-top: 1.3rem; }
+
+  /* ---------- tablas ---------- */
+  .tw { overflow-x: auto; border: 1px solid var(--rule); border-radius: var(--r); }
+  table { border-collapse: collapse; width: 100%; font-size: .855rem; min-width: 560px; }
+  th, td { text-align: left; padding: .55rem .7rem; border-bottom: 1px solid var(--rule); vertical-align: top; }
+  th {
+    font-size: .7rem; text-transform: uppercase; letter-spacing: .06em;
+    color: var(--ink-faint); font-weight: 600; background: var(--surface-2);
+  }
+  tr:last-child td { border-bottom: 0; }
+  td code { font-family: var(--f-mono); font-size: .82em; }
+
+  /* ---------- mapa ---------- */
+  .flow { display: flex; flex-direction: column; gap: 0; }
+  .fnode {
+    background: var(--surface); border: 1px solid var(--rule); border-radius: var(--r);
+    padding: .7rem .85rem; cursor: pointer; font: inherit; color: inherit; text-align: left;
+    display: flex; align-items: center; gap: .6rem; justify-content: space-between;
+  }
+  .fnode:hover { border-color: var(--accent); }
+  .fnode:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+  .fnode .fn-t { font-weight: 600; font-size: .92rem; }
+  .fedge {
+    margin: 0 0 0 1.4rem; padding: .4rem 0 .4rem 1.1rem;
+    border-left: 2px solid var(--rule); font-size: .8rem; color: var(--ink-soft);
+  }
+  .fedge .trig { font-family: var(--f-mono); font-size: .74rem; }
+
+  /* ---------- filtros namespaced ---------- */
+  .filters { display: flex; gap: .35rem; flex-wrap: wrap; margin-bottom: 1rem; }
+  .dchip, .tchip, .rchip {
+    appearance: none; font: inherit; font-size: .78rem; cursor: pointer;
+    background: var(--surface); border: 1px solid var(--rule); color: var(--ink-soft);
+    border-radius: 99px; padding: .22rem .7rem;
+  }
+  .dchip[aria-pressed="true"], .tchip[aria-pressed="true"], .rchip[aria-pressed="true"] {
+    background: var(--accent-soft); border-color: var(--accent); color: var(--accent); font-weight: 600;
+  }
+
+  .ro {
+    background: var(--surface); border: 1px solid var(--rule); border-radius: var(--r);
+    padding: .85rem .95rem; margin-bottom: .65rem;
+  }
+  .ro h3 { font-size: .95rem; margin: 0 0 .3rem; font-weight: 600; }
+  .ro .ro-meta { display: flex; gap: .4rem; flex-wrap: wrap; margin-bottom: .5rem; }
+  .ro p { margin: .3rem 0; font-size: .87rem; color: var(--ink-soft); max-width: 70ch; }
+  .ro p.strong { color: var(--ink); }
+  .ro details { margin-top: .5rem; }
+  .ro summary { cursor: pointer; font-size: .82rem; color: var(--accent); }
+  .ro summary:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+  .toast {
+    position: fixed; left: 50%; bottom: 1.6rem; transform: translateX(-50%);
+    background: var(--ink); color: var(--ground); font-size: .84rem; font-weight: 600;
+    padding: .55rem 1rem; border-radius: 99px; opacity: 0; pointer-events: none;
+    transition: opacity .2s;
+  }
+  .toast.on { opacity: 1; }
+
+  @media (prefers-reduced-motion: reduce) {
+    * { transition: none !important; animation: none !important; }
+  }
+</style>
+
+<header class="top">
+  <div class="wrap">
+    <div class="brand">
+      <h1>cartera</h1>
+      <span class="sub">tracker de obra · v0 bootstrap</span>
+    </div>
+    <p class="stamp">
+      Última auditoría <b id="stamp-date"></b> · modo <b>orquestado</b> ·
+      ejecutor <b>hifede1</b> · cola en <b>GitHub Issues #5–#13</b>
+    </p>
+    <div class="strip" id="strip"></div>
+    <div class="bar" id="bar"></div>
+    <nav class="tabs" id="tabs" role="tablist"></nav>
+  </div>
+</header>
+
+<main class="wrap">
+  <section class="panel" id="p-tablero" role="tabpanel"></section>
+  <section class="panel" id="p-plan" role="tabpanel"></section>
+  <section class="panel" id="p-mapa" role="tabpanel"></section>
+  <section class="panel" id="p-stack" role="tabpanel"></section>
+  <section class="panel" id="p-decisiones" role="tabpanel"></section>
+  <section class="panel" id="p-tests" role="tabpanel"></section>
+  <section class="panel" id="p-refs" role="tabpanel"></section>
+</main>
+
+<dialog id="fx"><div class="fx" id="fx-body"></div></dialog>
+<div class="toast" id="toast"></div>
+
+<script>
+/* ==========================================================================
+   DATOS — esto es lo único que se edita en una actualización normal.
+   ========================================================================== */
+
+const LAST_AUDIT = '2026-07-23';
+const CLOSED_COUNT = 0;              // primera auditoría — nada cerrado y verificado todavía
+const REPO = 'hifede1/claude-cartera';
+
+/* Estimación: talle S / M / L por pendiente (calibración heredada del taller). */
+const EST = {
+  'p-alta-marketplace':'M','p-frontmatter':'S','p-install-limpio':'S','p-reconciliar-ficha':'M',
+  'p-panel-obligatorio':'S',
+  'p-corrida-roster':'M','p-corrida-vencido':'M','p-corrida-rank-invariancia':'L','p-corrida-panel':'S'
+};
+
+const DATA = [
+  {
+    zona: 'Cimiento — que exista de verdad',
+    bloques: [{
+      id: 'c01', titulo: 'Instalabilidad (S01 de la ficha)', estado: 'curso',
+      sesion: 'C1', talle: 'M', issue: 1, trat: 'directo',
+      planteamiento: 'El criterio S01 de la ficha es «<code>/plugin install</code> funciona» — y hoy <b>falla</b>: el README manda instalar <code>cartera@fede-tools</code> pero el marketplace de <code>claude-audit-tracker</code> NO tiene entrada para cartera. Los archivos del plugin existen y validan; el vehículo de distribución no.',
+      hallazgo: '<code>claude plugin validate</code> PASA con un warning real: un comando sin frontmatter YAML (sin <code>description</code> — el slash command queda mudo en el autocompletado). El install-por-directorio carga; el install-por-marketplace no existe. Mismo patrón que tuvo batuta antes de su alta (PR audit-tracker#33): la lección de la URL HTTPS completa ya está aprendida.',
+      metodo: [
+        'Alta de cartera en el <code>marketplace.json</code> de <code>claude-audit-tracker</code> — patrón batuta: source <code>git-subdir</code> con URL HTTPS COMPLETA, path <code>plugins/cartera</code>, ref main. PR con firma de Fede.',
+        'Agregar el frontmatter YAML faltante (description + argument-hint) al comando que no lo tiene.',
+        'Verificar con install limpio REAL: perfil virgen vía <code>CLAUDE_CONFIG_DIR</code> → marketplace add → <code>plugin install cartera@fede-tools</code> → EXIT 0 (criterio S01, patrón S01-de-batuta).'
+      ],
+      code: 'claude plugin marketplace add hifede1/claude-audit-tracker\nclaude plugin install cartera@fede-tools',
+      pend: [
+        {id:'p-alta-marketplace', t:'Alta de cartera en el marketplace fede-tools', v:'la entrada existe en marketplace.json (PR firmado y mergeado en claude-audit-tracker)'},
+        {id:'p-frontmatter', t:'Frontmatter YAML en el comando que no lo tiene', v:'claude plugin validate pasa SIN warnings'},
+        {id:'p-install-limpio', t:'Install limpio verificado', v:'perfil virgen → install cartera@fede-tools → EXIT 0 y comandos listados'}
+      ],
+      refs: [], prereq: []
+    }]
+  },
+  {
+    zona: 'La obra escrita — completa en texto, cero verificada',
+    bloques: [
+      {
+        id:'c02', titulo:'/cartera-roster — descubrir y proponer', estado:'curso',
+        sesion:'C3', talle:'M', issue:3, trat:'directo',
+        planteamiento:'El comando que arma el <b>roster canónico</b>: el disco DESCUBRE candidatos, el comando PROPONE, el humano CONFIRMA — y recién ahí se escribe <code>~/.claude/cartera-roster.json</code>. La auditoría verificó promesa por promesa: el texto cumple TODAS («proponé, no agregues», «no tocás el roster todavía», baja solo con señal de flota).',
+        hallazgo:'<b>Drift leve a registrar:</b> la ficha promete descubrir repos «que usan la metodología»; el comando enumera TODAS las carpetas de primer nivel y las clasifica (propio/vendored/desconocido) sin detectar marcadores. Es probablemente mejor diseño (nada se saltea en silencio) — pero es una divergencia del plano firmado sin decisión registrada. Se ratifica en C1 (reconciliación).',
+        metodo:[
+          'La verificación es la corrida sembrada del criterio 3 (va en C3): repo nuevo sembrado en disco → el comando lo PROPONE → verificar que el roster NO cambia hasta la confirmación.',
+          'Al tocar el comando: la regla «el roster manda, no el disco» es el corazón — ausencia en disco jamás implica baja.'
+        ],
+        pend:[
+          {id:'p-corrida-roster', t:'Corrida sembrada del criterio 3 (propone sin sumar)', v:'repo nuevo sembrado → propuesto → roster intacto hasta el OK del humano'}
+        ],
+        refs:[], prereq:['C1']
+      },
+      {
+        id:'c03', titulo:'/cartera — capa dura y regla VENCIDO', estado:'curso',
+        sesion:'C3', talle:'M', issue:3, trat:'directo',
+        planteamiento:'La regla de honestidad que da identidad al producto: <b>«evidencia VENCIDA, nunca verde cacheado»</b>. El comando la operacionaliza con 4 disparadores chequeables read-only vía GitHub (repo no resoluble · sin tracker commiteado · última auditoría >14 días · commits posteriores a la auditoría), «verde solo si TODAS las fuentes confirman» y «ante la duda, VENCIDO».',
+        hallazgo:'Implementación en texto MÁS dura que la promesa (allowlist explícita de comandos read-only, prohibidos los que mutan, el ✅ validado faltante se REPORTA jamás se postea). Pero cero corrida: el criterio 2 (snapshot stale sembrado → VENCIDO, jamás verde) no tiene evidencia.',
+        metodo:[
+          'La verificación es la corrida sembrada del criterio 2 (va en C3): repo de prueba con snapshot stale → la salida lo muestra VENCIDO con la leyenda «corré /audit-tracker acá».',
+          'Al tocar el comando: el umbral de 14 días es configurable y NO está en la ficha — se ratifica en C1.'
+        ],
+        pend:[
+          {id:'p-corrida-vencido', t:'Corrida sembrada del criterio 2 (VENCIDO nunca verde)', v:'snapshot stale sembrado → aparece VENCIDO con leyenda, jamás verde'}
+        ],
+        refs:[], prereq:['C1']
+      },
+      {
+        id:'c04', titulo:'/cartera — ranking e invariancia', estado:'curso',
+        sesion:'C3', talle:'L', issue:3, trat:'directo',
+        planteamiento:'El worklist rankea ENTRE proyectos con orden determinístico: 5 niveles (auditoría roja > encargo escalado > PR esperando firma > VENCIDO > resto) y desempate estable por nombre — para que <b>dos máquinas con el mismo roster den el mismo tope</b> (el roster manda, no el disco; GitHub es la verdad).',
+        hallazgo:'El texto cubre los criterios 1 y 4 de la ficha, incluida la restricción de no priorizar fino dentro de un repo. Sin corrida: ni los 3 repos sembrados en 3 estados (criterio 1) ni la prueba de dos «máquinas» (criterio 4).',
+        metodo:[
+          'Corridas sembradas de C3: (a) roster de ≥3 repos —uno con PR esperando firma, uno con auditoría roja, uno limpio— y el urgente arriba con evidencia trazable; (b) dos carpetas con distinto contenido de disco + mismo roster → la MISMA vista.',
+        ],
+        pend:[
+          {id:'p-corrida-rank-invariancia', t:'Corridas sembradas de los criterios 1 y 4', v:'3 repos en 3 estados rankeados con evidencia + invariancia entre dos «máquinas»'}
+        ],
+        refs:[], prereq:['C1']
+      },
+      {
+        id:'c05', titulo:'Panel HTML worklist-first', estado:'curso',
+        sesion:'C2', talle:'S', issue:2, trat:'directo',
+        planteamiento:'La salida visual con la salvaguarda anti-«dashboard bonito» firmada en la ficha: worklist accionable ARRIBA, cada rojo linkea a su evidencia o comando, etiquetas fresco/vencido visibles, archivo escrito FUERA de todo repo.',
+        hallazgo:'<b>Drift real:</b> la ficha declara el panel como parte de la SALIDA (§3, decisión §4, criterio 5); el comando lo degrada a «opcional». Si no se emite, el criterio 5 es incumplible. Las salvaguardas están completas — lo que falta es la obligatoriedad. Fix directo: alinear el comando con la letra firmada.',
+        metodo:[
+          'C2: cambiar «opcional» por salida obligatoria de toda corrida completa de /cartera (la ficha ya lo firma — no hay decisión nueva).',
+          'C3: corrida del criterio 5 — panel abierto con worklist arriba, links funcionales en cada rojo, cero escrituras en repos ajenos.'
+        ],
+        pend:[
+          {id:'p-panel-obligatorio', t:'El panel deja de ser «opcional»', v:'el comando lo emite en toda corrida completa, alineado con FICHA §3/§4/criterio 5'},
+          {id:'p-corrida-panel', t:'Corrida sembrada del criterio 5', v:'panel con worklist arriba + links + cero escrituras ajenas, verificado'}
+        ],
+        refs:[], prereq:['C1']
+      }
+    ]
+  },
+  {
+    zona: 'El plano — reconciliar lo firmado con lo real',
+    bloques: [{
+      id:'c06', titulo:'Reconciliación de la FICHA', estado:'curso',
+      sesion:'C1', talle:'M', issue:1, trat:'directo',
+      planteamiento:'La ficha VIGENTE describe un estado de obra que no es real y arrastra piezas fantasma. El plano es el contrato: si miente, todo lo demás audita contra la cosa equivocada. <b>Drift doc↔código es hallazgo de primera clase</b> — acá hay cinco.',
+      hallazgo:'(1) «Construcción: S01 pendiente» pero la obra ya cubre S01–S04 en texto (commit 39199ef, ANTERIOR a la firma). (2) Entrada «+ org de GitHub» en §3 que el propio §5 excluye — la obra la ignora con razón. (3) Cuatro capacidades reales sin declarar: taxonomía propio/vendored/desconocido, filtro por $ARGUMENTS, umbral de frescura 14 días, convención «✅ validado». (4) «Descubre repos que usan la metodología» vs enumerar-todo del comando. (5) La decisión del marketplace único (catálogo fede-tools) vive solo en el README, no en §4.',
+      metodo:[
+        'Editar la FICHA: línea de construcción real, quitar la org fantasma, subir las 4 capacidades y la divergencia de descubrimiento a §4 como decisiones RATIFICADAS (la firma llega con el merge del PR de C1 — patrón 018: el merge del dueño ES el acto).',
+        'Nada de esto se decide solo: el PR presenta cada ratificación por separado en su descripción, para que la firma sea informada.'
+      ],
+      pend:[
+        {id:'p-reconciliar-ficha', t:'FICHA reconciliada con la obra real', v:'cero drift entre §3/§4/§5/cabecera y los comandos; ratificaciones listadas en el PR firmado'}
+      ],
+      refs:[], prereq:[]
+    }]
+  }
+];
+
+const DEBT = [
+  {t:'Deuda de verificación: TOTAL — los 5 criterios sin corrida', d:'La obra está escrita y es coherente, pero <b>ningún criterio de aceptación de la ficha tiene evidencia de corrida</b>: ni los 3 repos sembrados (c1), ni el snapshot stale (c2), ni el propone-sin-sumar (c3), ni la invariancia (c4), ni el panel (c5). En un plugin markdown-puro la corrida sembrada es el ÚNICO gate real (lección de batuta/S09). Hasta C3, todo el proyecto es texto sin demostrar.', sev:'stop'},
+  {t:'El install documentado no funciona', d:'README y criterio S01 prometen <code>/plugin install cartera@fede-tools</code>; el marketplace no tiene la entrada. Se cierra en C1 con el alta + install limpio verificado.', sev:'stop'},
+  {t:'Drift plano↔obra en cinco puntos', d:'La cabecera declara «S01 pendiente» con la obra S01–S04 escrita; org fantasma en §3; 4 capacidades sin declarar; divergencia de descubrimiento; decisión de marketplace solo en README. Todo va a C1 (reconciliación con ratificaciones firmadas).', sev:'warn'},
+  {t:'Warning de validate: un comando sin frontmatter', d:'<code>claude plugin validate</code> pasa con warning — un comando sin bloque YAML (sin description). Fix de una línea en C1.', sev:'warn'}
+];
+
+const PLAN = [
+  {s:'C1', o:'Instalable de verdad + plano reconciliado', b:'c01', issue:1, talle:'M', trat:'directo', pre:'— (arranca ya; el alta al marketplace lleva PR firmado en claude-audit-tracker)'},
+  {s:'C2', o:'Panel HTML obligatorio (alinear comando con la ficha)', b:'c05', issue:2, talle:'S', trat:'directo', pre:'C1 (#1)'},
+  {s:'C3', o:'Batería de verificación: los 5 criterios con corridas sembradas', b:'c04', issue:3, talle:'L', trat:'directo', pre:'C1 (#1) · C2 (#2) — patrón S09 de batuta: fixtures reproducibles + corridas reales'}
+];
+
+/* Recorridos de un dato punta a punta. Compartidos por Stack y Tests. */
+const FLOWS = [
+  {id:'f1', t:'Un repo entra al roster', d:'El disco DESCUBRE un candidato → <code>/cartera-roster</code> lo PROPONE con su clase → el humano CONFIRMA → recién ahí se escribe el roster canónico (<code>~/.claude/cartera-roster.json</code>).', b:'c02'},
+  {id:'f2', t:'El worklist se arma', d:'Roster → por cada repo, la capa dura vía <code>gh</code> (PRs esperando firma, issues <code>encargo</code>, frescura del tracker) → rankeo determinístico de 5 niveles → lo urgente arriba, con evidencia #PR/#issue/commit.', b:'c04'},
+  {id:'f3', t:'Un verde falso muere en la puerta', d:'Tracker viejo, commits post-auditoría o repo sin tracker → «evidencia VENCIDA — corré /audit-tracker acá». Verde SOLO si todas las fuentes confirman. Ante la duda, VENCIDO.', b:'c03'},
+  {id:'f4', t:'Dos máquinas, una sola vista', d:'Mismo roster + GitHub como verdad ⇒ la MISMA cartera aunque los discos difieran. Que un repo esté clonado jamás cambia el veredicto.', b:'c04'},
+  {id:'f5', t:'El panel empuja a actuar', d:'Worklist accionable arriba → cada rojo linkea a su evidencia o comando → etiquetas fresco/vencido visibles → el archivo se escribe FUERA de todo repo. Cero escritura sobre repos ajenos.', b:'c05'}
+];
+
+const STACK = [
+  {capa:'El producto (markdown puro)', items:[
+    {n:'/cartera', rol:'Worklist priorizado entre proyectos + panel HTML', con:'Lee roster + GitHub; jamás escribe en repos', warn:'Panel degradado a «opcional» — drift contra la ficha (C2)'},
+    {n:'/cartera-roster', rol:'Descubre candidatos en disco y los propone; el humano confirma', con:'Única escritura permitida: el roster canónico', warn:'Sin frontmatter o con warning de validate (C1)'}
+  ]},
+  {capa:'Fuentes de verdad', items:[
+    {n:'GitHub (gh, read-only)', rol:'La verdad del estado: PRs, issues, commits, frescura del tracker', con:'Allowlist explícita: list/view/api GET; prohibido todo lo que muta', warn:''},
+    {n:'Roster canónico', rol:'<code>~/.claude/cartera-roster.json</code> — la lista manda, no el disco', con:'Escrito solo por /cartera-roster con confirmación humana', warn:''},
+    {n:'Snapshot local', rol:'<code>.claude/audit-tracker-state.json</code> — pista de BAJA confianza', con:'Solo cache con caveat de frescura; jamás veredicto', warn:'Gitignoreado y per-máquina: por eso el disco miente'}
+  ]},
+  {capa:'Distribución y calidad', items:[
+    {n:'Marketplace fede-tools', rol:'El catálogo único del taller (decisión en README, a ratificar en §4)', con:'cartera@fede-tools — entrada AUSENTE hoy', warn:'El install documentado falla: alta pendiente (C1)'},
+    {n:'Corridas sembradas', rol:'El único gate real del proyecto (markdown puro)', con:'Fixtures por criterio, patrón S09 de batuta', warn:'Cero corridas — toda la batería es C3'}
+  ]}
+];
+
+const DECISIONS = [
+  {id:'dc-forma', n:'F1', t:'Forma: plugin propio, separado del audit-tracker', estado:'aceptada', fecha:'2026-07-18', ctx:'¿Comando dentro de audit-tracker o plugin aparte? Mezclar alturas (una obra vs todas las obras) ensucia la identidad de ambos.', dec:'Plugin propio <code>cartera@fede-tools</code>, corrible desde la raíz del taller. audit-tracker = una obra a la vez; cartera = la flota.', cons:'Identidades limpias (Screaming Architecture). Costo: un repo y un alta de marketplace más.', link:'docs/FICHA.md'},
+  {id:'dc-fuente', n:'F2', t:'Fuente de datos: GitHub es la verdad; el disco miente', estado:'aceptada', fecha:'2026-07-18', ctx:'El estado local (snapshot gitignoreado, copias sin commitear) es per-máquina y engaña.', dec:'Capa dura: GitHub + tracker commiteado + registries. El snapshot local solo cache con caveat. Lo no confirmable con evidencia fresca = «VENCIDA», jamás verde cacheado.', cons:'La vista es igual en toda máquina y honesta. Costo: sin red no hay cartera — aceptado.', link:'docs/FICHA.md'},
+  {id:'dc-descubrimiento', n:'F3', t:'Descubrimiento híbrido: el disco propone, el humano confirma', estado:'aceptada', fecha:'2026-07-18', ctx:'Lista a mano se desactualiza; escaneo de disco como fuente da vista per-máquina; org de GitHub trae ruido.', dec:'El disco DESCUBRE candidatos → se PROPONEN → el humano confirma → el roster canónico es estable entre máquinas.', cons:'Ni lista a mano ni disco-como-verdad. El estado sale de GitHub, no del descubrimiento.', link:'docs/FICHA.md'},
+  {id:'dc-salida', n:'F4', t:'Salida: worklist PRIMERO, panel supeditado', estado:'aceptada', fecha:'2026-07-18', ctx:'Riesgo de «dashboard bonito» que se admira en vez de accionarse.', dec:'Worklist accionable arriba; el panel HTML existe supeditado a él: cada rojo linkea evidencia/comando, etiquetas de frescura visibles.', cons:'Empuja a actuar. El comando hoy degrada el panel a «opcional» — drift a corregir en C2.', link:'docs/FICHA.md'},
+  {id:'dc-firma', n:'F5', t:'Ratificación del plano: la FICHA es el contrato', estado:'aceptada', fecha:'2026-07-23', ctx:'batuta exige plano VIGENTE con la línea exacta de firma (su decisión 011/018); la FICHA decía «Lista para construir» — mención de firma, no firma.', dec:'Fede firmó la FICHA como plano VIGENTE por elección explícita en sesión (procedencia 018 registrada en la cabecera).', cons:'batuta puede dirigir la obra. La reconciliación de drifts del plano quedó como C1 — el plano firmado debe reflejar la obra real.', link:'docs/FICHA.md'}
+];
+
+/* Pendientes que YA son un `pend` de DATA: derivadas en vivo — acá ninguna. */
+const DECISION_PENDS = [];
+
+/* Pendientes que NO son un `pend` — ninguna: las ratificaciones viajan dentro de C1. */
+const DECISIONS_EXTRA = [];
+
+const TESTS = {
+  gates: [
+    {n:'claude plugin validate', cmd:'claude plugin validate plugins/cartera', est:'verde', nota:'PASA con 1 warning (frontmatter faltante en un comando) — 2026-07-23. El warning se cierra en C1.'},
+    {n:'Install limpio', cmd:'CLAUDE_CONFIG_DIR=<perfil-virgen> claude plugin install cartera@fede-tools', est:'rojo', nota:'<b>Falla hoy: cartera no está en el marketplace.</b> Es el criterio S01 de la ficha — se cierra en C1 con el alta + verificación real.'},
+    {n:'Corrida sembrada', cmd:'fixtures por criterio + corrida de /cartera y /cartera-roster', est:'rojo', nota:'<b>El único gate real del producto y no existe ninguna.</b> Los 5 criterios de la ficha sin evidencia — toda la batería es C3 (patrón S09 de batuta).'}
+  ],
+  flows: FLOWS.map(f => ({id:f.id, t:f.t, pill:'rojo', test:'Sin corrida que lo clave. Se clava en C3 con su fixture sembrado.'})),
+  contrato: [
+    {b:'c01', bt:'Instalabilidad (S01)', total:1, clavados:0, nota:'El criterio «/plugin install funciona» es clavable con el install limpio en perfil virgen (patrón S01 de batuta). Hoy: ROJO — no hay entrada en el marketplace.'},
+    {b:'c02', bt:'/cartera-roster', total:1, clavados:0, nota:'Criterio 3 (propone sin sumar): fixture = repo nuevo sembrado; verificación = roster intacto hasta el OK. Sin corrida.'},
+    {b:'c03', bt:'Capa dura + VENCIDO', total:1, clavados:0, nota:'Criterio 2 (VENCIDO nunca verde): fixture = snapshot stale sembrado. Sin corrida. Es LA regla de identidad del producto — mientras no esté clavada, el produto entero es una promesa.'},
+    {b:'c04', bt:'Ranking e invariancia', total:2, clavados:0, nota:'Criterios 1 (3 repos en 3 estados, urgente arriba, evidencia trazable) y 4 (dos «máquinas», misma vista). Los fixtures más caros de la batería.'},
+    {b:'c05', bt:'Panel worklist-first', total:1, clavados:0, nota:'Criterio 5 (worklist arriba + links + cero escrituras ajenas). Antes de clavar: C2 tiene que volver el panel obligatorio, si no el criterio es incumplible.'}
+  ]
+};
+
+const REFS = [];
+
+const CHANGELOG = [
+  {f:'2026-07-23', t:'🏁 Auditoría inicial y despacho de la cola', d:'Primera auditoría de <code>claude-cartera</code>, disparada por el camino de <b>batuta</b> (que va a dirigir esta obra y necesita el <code>estado.json</code> + la cola). Estado real: <b>la obra está mucho más adelantada de lo que el plano declara</b> — los dos comandos cubren en texto S01–S04 con calidad (ranking determinístico, regla VENCIDO operacionalizada, read-only con allowlist, propone-sin-sumar), pero <b>nada está verificado</b> (5/5 criterios sin corrida) y <b>el plugin no es instalable</b> (sin entrada en el marketplace — el install del README falla). Gates corridos: validate PASA con warning de frontmatter; install limpio ROJO. Cinco drifts plano↔obra detectados (cabecera «S01 pendiente», org fantasma, 4 capacidades sin declarar, divergencia de descubrimiento, decisión de marketplace solo en README). Plan: <b>C1</b> instalable + plano reconciliado · <b>C2</b> panel obligatorio · <b>C3</b> batería de los 5 criterios. Calibración heredada del taller: sesiones S/M/L · Fede + esta máquina · tratamiento mixto · <b>modo orquestado</b> (cola en Issues #1–#3).'}
+];
+
+/* ==========================================================================
+   RENDER — no se toca en una actualización normal de datos.
+   ========================================================================== */
+
+const LS = 'cartera-tracker-ticks-v1';
+const ticks = JSON.parse(localStorage.getItem(LS) || '{}');
+const save = () => localStorage.setItem(LS, JSON.stringify(ticks));
+
+const BLOQUES = DATA.flatMap(z => z.bloques);
+const byId = id => BLOQUES.find(b => b.id === id);
+const findPend = pid => {
+  for (const b of BLOQUES) { const p = b.pend.find(x => x.id === pid); if (p) return {p, b}; }
+  return null;
+};
+const allPend = BLOQUES.flatMap(b => b.pend);
+const esc = s => String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const strip = s => String(s).replace(/<[^>]*>/g, '');
+
+const ESTADO_PILL = {
+  hecho: ['ok','✅ HECHO'], curso: ['warn','🟠 EN CURSO'],
+  pend: ['idle','⚪ PENDIENTE'], maqueta: ['stop','⚠️ MAQUETA']
+};
+const TRAT_PILL = { sdd: ['acc','SDD completo'], directo: ['idle','Directo'] };
+
+/* ---------- resumen ---------- */
+function renderStrip() {
+  const total = allPend.length;
+  const green = allPend.filter(p => ticks[p.id] === 2).length;
+  const amber = allPend.filter(p => ticks[p.id] === 1).length;
+  const decPend = DECISION_PENDS.filter(d => !findPend(d.pendId) || ticks[d.pendId] !== 2).length;
+  const refsFalta = REFS.filter(r => r.fresc === 'falta').length;
+
+  document.getElementById('stamp-date').textContent = LAST_AUDIT;
+  document.getElementById('strip').innerHTML = `
+    <div class="stat"><span class="n">${total - green}</span><span class="l">pendientes abiertos</span></div>
+    <div class="stat is-ok"><span class="n">${green + CLOSED_COUNT}</span><span class="l">cerrados y verificados</span></div>
+    <div class="stat is-warn"><span class="n">${amber}</span><span class="l">marcados sin verificar</span></div>
+    <div class="stat is-stop"><span class="n">${decPend}</span><span class="l">decisiones sin firmar</span></div>
+    <div class="stat is-stop"><span class="n">${refsFalta}</span><span class="l">referencias faltantes</span></div>
+    <div class="stat"><span class="n">${PLAN.length}</span><span class="l">sesiones en el plan</span></div>`;
+
+  const g = total ? (green / total) * 100 : 0;
+  const a = total ? (amber / total) * 100 : 0;
+  document.getElementById('bar').innerHTML =
+    `<i class="g" style="width:${g}%"></i><i class="a" style="width:${a}%"></i>`;
+}
+
+/* ---------- tablero ---------- */
+function renderTablero() {
+  let h = `<h2 class="sec">Bloques de obra</h2>
+    <p class="sec-note">Cada tarjeta abre su ficha de trabajo: planteamiento, método, criterios verificables y el encargo copiable.
+    <b>Primera auditoría (2026-07-23):</b> la obra está más adelantada de lo que el plano declara — los dos comandos cubren S01–S04 <b>en texto</b> — pero <b>nada está verificado</b> (5/5 criterios sin corrida) y <b>el plugin no es instalable</b> (sin entrada en el marketplace). La próxima ejecutable es <b>C1</b>: instalable de verdad + plano reconciliado.</p>`;
+
+  for (const z of DATA) {
+    h += `<div class="zone-label">${z.zona}</div><div class="grid">`;
+    for (const b of z.bloques) {
+      const abiertos = b.pend.filter(p => ticks[p.id] !== 2).length;
+      const carga = b.pend.filter(p => ticks[p.id] !== 2).map(p => EST[p.id]).join(' ');
+      const next = b.pend.find(p => ticks[p.id] !== 2);
+      const [pc, pt] = ESTADO_PILL[b.estado];
+      const [tc, tt] = TRAT_PILL[b.trat];
+      h += `<button class="card" data-ficha="${b.id}">
+        <h3>${b.titulo}</h3>
+        <div class="meta">
+          <span class="pill ${pc}">${pt}</span>
+          <span class="pill ${tc}">${tt}</span>
+          <span class="talle">${b.talle}</span>
+        </div>
+        <div class="meta">
+          <span>${abiertos} pendiente${abiertos === 1 ? '' : 's'}</span>
+          <span>·</span><span>carga ${carga || '—'}</span>
+          <span>·</span><span>issue #${b.issue}</span>
+        </div>
+        ${next ? `<div class="next"><b>Próximo:</b> ${strip(next.t)}</div>` : `<div class="next">Todo cerrado ✓</div>`}
+      </button>`;
+    }
+    h += `</div>`;
+  }
+
+  h += `<h2 class="sec">Maqueta y deuda transversal</h2>
+    <p class="sec-note">Lo que no pertenece a un bloque pero condiciona a todos. Cada ítem es candidato a pendiente en la próxima re-auditoría.</p>`;
+  for (const d of DEBT) {
+    h += `<div class="ro"><h3>${d.t}</h3>
+      <div class="ro-meta"><span class="pill ${d.sev}">${d.sev === 'stop' ? 'crítico' : 'atención'}</span></div>
+      <p>${d.d}</p></div>`;
+  }
+
+  h += `<h2 class="sec">Historial de actualizaciones</h2>`;
+  for (const c of CHANGELOG) {
+    h += `<div class="ro"><h3>${c.t}</h3>
+      <div class="ro-meta"><span class="pill acc">${c.f}</span></div>
+      <p>${c.d}</p></div>`;
+  }
+
+  h += `<h2 class="sec">Cómo se usa</h2>
+    <p class="sec-note">Abrí la ficha de un bloque → copiá el encargo → corré la sesión → decile a Claude «actualizá el tracker».
+    Los ticks son tuyos y viven en este navegador: <b class="pill warn">ámbar</b> = lo marcaste vos, sin verificar ·
+    <b class="pill ok">verde</b> = cerrado y verificado en re-auditoría. <b>El tick no es evidencia</b>: la re-auditoría
+    re-verifica en código y recién ahí pinta verde. En modo orquestado, el equivalente del ámbar es el PR esperando tu firma.</p>`;
+  document.getElementById('p-tablero').innerHTML = h;
+}
+
+/* ---------- plan de sesiones ---------- */
+function renderPlan() {
+  const total = allPend.length;
+  const green = allPend.filter(p => ticks[p.id] === 2).length;
+  const nextIdx = PLAN.findIndex(s => byId(s.b).pend.some(p => ticks[p.id] !== 2));
+
+  let h = `<h2 class="sec">Plan de sesiones</h2>
+    <p class="sec-note">Ordenadas por dependencia: cada una declara sus prerrequisitos ⛓️ y su tratamiento metodológico.
+    Estimación en talle S/M/L — mide envergadura relativa, no tiempo.
+    <b>${green} de ${total} pendientes cerrados · ${PLAN.length - (nextIdx < 0 ? PLAN.length : nextIdx)} sesiones restantes.</b></p>`;
+
+  h += `<div class="ro" style="border-color:var(--stop)">
+    <h3>⛔ 7 de 9 sesiones están bloqueadas por una decisión pendiente</h3>
+    <p class="strong">No es un defecto del plan: es el plan diciéndote la verdad sobre dónde falta firma.
+    Ninguna decisión se inventa — cada una tiene dueño (Fede) y espera acto explícito.</p></div>`;
+
+  PLAN.forEach((s, i) => {
+    const b = byId(s.b);
+    const abiertos = b.pend.filter(p => ticks[p.id] !== 2).length;
+    const [tc, tt] = TRAT_PILL[s.trat];
+    const isNext = i === nextIdx;
+    h += `<div class="ro" ${isNext ? 'style="border-color:var(--accent);border-width:2px"' : ''}>
+      <h3>${isNext ? '▶ ' : ''}${s.s} · ${s.o}</h3>
+      <div class="ro-meta">
+        ${isNext ? '<span class="pill acc">próxima ejecutable</span>' : ''}
+        <span class="pill ${tc}">${tt}</span>
+        <span class="talle">${s.talle}</span>
+        <span class="pill idle">${abiertos} abierto${abiertos === 1 ? '' : 's'}</span>
+        <a class="pill acc" href="https://github.com/${REPO}/issues/${s.issue}" target="_blank" rel="noopener">issue #${s.issue} ↗</a>
+      </div>
+      <p><b>⛓️ Prerrequisitos:</b> ${s.pre}</p>
+      <div class="btn-row">
+        <button class="btn" data-ficha="${s.b}">Abrir ficha</button>
+        <button class="btn ghost" data-copy="${s.b}">Copiar encargo</button>
+      </div></div>`;
+  });
+  document.getElementById('p-plan').innerHTML = h;
+}
+
+/* ---------- mapa ---------- */
+function renderMapa() {
+  let h = `<h2 class="sec">El loop de punta a punta</h2>
+    <p class="sec-note">Los nodos son los bloques de obra — clickealos para abrir la misma ficha del tablero.
+    Las aristas dicen <b>qué dispara cada paso y si es automático o humano</b>: ahí se ve dónde el sistema fluye solo
+    y dónde depende de que alguien se acuerde.</p><div class="flow">`;
+
+  const pasos = [
+    {b:'c01', edge:'⛔ HOY BLOQUEA · sin entrada en el marketplace no hay install; C1 lo abre'},
+    {b:'c06', edge:'🖐️ HUMANO · las ratificaciones del plano viajan en el PR de C1 — el merge de Fede ES la firma'},
+    {b:'c02', edge:'🖐️ HUMANO · el disco propone, Fede confirma — recién ahí se escribe el roster canónico'},
+    {b:'c03', edge:'automático · por cada repo del roster, la capa dura vía gh; ante la duda, VENCIDO'},
+    {b:'c04', edge:'automático · rankeo determinístico de 5 niveles; mismo roster ⇒ misma vista en toda máquina'},
+    {b:'c05', edge:''}
+  ];
+
+  pasos.forEach((p, i) => {
+    const b = byId(p.b);
+    const [pc, pt] = ESTADO_PILL[b.estado];
+    h += `<button class="fnode" data-ficha="${b.id}">
+      <span class="fn-t">${b.titulo}</span>
+      <span class="pill ${pc}">${pt}</span>
+    </button>`;
+    if (p.edge) h += `<div class="fedge"><span class="trig">${p.edge}</span></div>`;
+  });
+
+  h += `</div><h2 class="sec">Dónde el sistema depende de memoria humana</h2>
+    <p class="sec-note">Dos puntos no avanzan solos, y es <b>por diseño</b>: la confirmación del roster
+    (el disco propone, Fede dispone) y correr <code>/audit-tracker</code> donde cartera marque VENCIDO —
+    cartera lo señala pero jamás lo corre (read-only estricto). Todo lo demás fluye.</p>`;
+  document.getElementById('p-mapa').innerHTML = h;
+}
+
+/* ---------- stack ---------- */
+function renderStack() {
+  let h = `<h2 class="sec">Herramientas por capa</h2>
+    <p class="sec-note">Qué compone el sistema, qué rol cumple cada pieza y dónde hay deuda.
+    <code>cartera</code> es un lector de flota: su valor está en NO tocar nada — lee evidencia dura y la rankea.</p>`;
+
+  for (const c of STACK) {
+    h += `<div class="zone-label">${c.capa}</div><div class="tw"><table>
+      <thead><tr><th>Pieza</th><th>Rol</th><th>Conexión</th><th>Estado</th></tr></thead><tbody>`;
+    for (const it of c.items) {
+      h += `<tr><td><b>${it.n}</b></td><td>${it.rol}</td><td>${it.con}</td>
+        <td>${it.warn ? `<span class="pill warn">⚠️</span> ${it.warn}` : '<span class="pill ok">sin deuda</span>'}</td></tr>`;
+    }
+    h += `</tbody></table></div>`;
+  }
+
+  h += `<h2 class="sec">Cinco recorridos de un dato punta a punta</h2>
+    <p class="sec-note">Si entendés estos cinco recorridos, entendés el sistema. Todos existen en texto
+    y ninguno está clavado por corrida — ese es exactamente el trabajo de C3.</p>`;
+  for (const f of FLOWS) {
+    const b = byId(f.b);
+    h += `<div class="ro"><h3>${f.t}</h3>
+      <div class="ro-meta"><span class="pill idle">${b.titulo}</span></div>
+      <p>${f.d}</p></div>`;
+  }
+  document.getElementById('p-stack').innerHTML = h;
+}
+
+/* ---------- decisiones (read-only, sin data-id) ---------- */
+let dFilter = 'todas';
+function renderDecisiones() {
+  const derivadas = DECISION_PENDS
+    .map(d => { const f = findPend(d.pendId); return f && ticks[d.pendId] !== 2 ? {...d, f} : null; })
+    .filter(Boolean);
+  const extras = DECISIONS_EXTRA.filter(d => d.estado === 'pendiente');
+  const pendCount = derivadas.length + extras.length;
+
+  let h = `<h2 class="sec">Registro de decisiones</h2>
+    <p class="sec-note">El <b>porqué</b> del sistema, no el qué. Solo entra lo estructural: lo que mueve el modelo de datos,
+    el alcance o depende de un tercero. <b>${DECISIONS.length} tomadas · ${pendCount} pendientes de firma.</b>
+    Las pendientes que ya son un pendiente de obra se derivan en vivo: si se cierran en re-auditoría, desaparecen solas de acá.</p>
+    <div class="filters">
+      <button class="dchip" data-df="todas" aria-pressed="${dFilter === 'todas'}">Todas</button>
+      <button class="dchip" data-df="aceptada" aria-pressed="${dFilter === 'aceptada'}">Aceptadas (${DECISIONS.length})</button>
+      <button class="dchip" data-df="pendiente" aria-pressed="${dFilter === 'pendiente'}">Pendientes (${pendCount})</button>
+    </div>`;
+
+  if (dFilter !== 'aceptada') {
+    h += `<div class="zone-label">⏳ Pendientes de firma — dueño: Fede</div>`;
+    for (const d of derivadas) {
+      h += `<div class="ro" style="border-color:var(--stop)">
+        <h3>${d.n !== '—' ? d.n + ' — ' : ''}${d.t}</h3>
+        <div class="ro-meta">
+          <span class="pill stop">⏳ pendiente</span>
+          <span class="pill idle">desbloquea ${d.f.b.sesion}</span>
+          <a class="pill acc" href="https://github.com/${REPO}/issues/${d.f.b.issue}" target="_blank" rel="noopener">issue #${d.f.b.issue} ↗</a>
+        </div>
+        <p>${d.note}</p></div>`;
+    }
+    for (const d of extras) {
+      h += `<div class="ro" style="border-color:var(--stop)">
+        <h3>${d.n} — ${d.t}</h3>
+        <div class="ro-meta"><span class="pill stop">⏳ pendiente</span><span class="pill idle">no cuenta para el progreso</span></div>
+        <p>${d.ctx}</p><p class="strong">${d.dec}</p></div>`;
+    }
+  }
+
+  if (dFilter !== 'pendiente') {
+    h += `<div class="zone-label">✅ Tomadas</div>`;
+    for (const d of DECISIONS) {
+      h += `<div class="ro"><h3>${d.n} — ${d.t}</h3>
+        <div class="ro-meta"><span class="pill ok">aceptada</span><span class="pill idle">${d.fecha}</span></div>
+        <p>${d.ctx}</p>
+        <p class="strong"><b>Decisión:</b> ${d.dec}</p>
+        <details><summary>Consecuencias y link</summary>
+          <p>${d.cons}</p><p><code>${d.link}</code></p></details></div>`;
+    }
+  }
+  document.getElementById('p-decisiones').innerHTML = h;
+}
+
+/* ---------- tests (read-only, sin data-id) ---------- */
+let tFilter = 'todos';
+function renderTests() {
+  const rojos = TESTS.flows.filter(f => f.pill === 'rojo').length;
+  const deuda = TESTS.contrato.reduce((a, c) => a + (c.total - c.clavados), 0);
+
+  let h = `<h2 class="sec">Mapa de evidencia</h2>
+    <p class="sec-note">Herramienta de decisión, no dashboard de cobertura. La altitud es el <b>flujo</b> y el <b>criterio</b>:
+    qué recorrido está clavado por un test y qué criterio de cierre quedaría desprotegido mañana.
+    <b>${rojos} de ${TESTS.flows.length} recorridos sin test · ${deuda} criterios en deuda de verificación.</b></p>
+
+    <div class="ro" style="border-color:var(--stop)">
+      <h3>⚠️ El proyecto entero está en deuda de verificación</h3>
+      <p class="strong">Al ser markdown puro no hay tests unitarios posibles (<code>decisiones/006</code>): el único mecanismo
+      es la <b>corrida sembrada</b>, un repo de prueba preparado con la condición que se quiere probar.
+      Hoy no existe ninguna. Eso hace de <b>S09 una sesión estructural, no un extra</b> —
+      hasta que corra, cada criterio «cerrado» puede romperse sin que nadie se entere.</p></div>
+
+    <div class="filters">
+      <button class="tchip" data-tf="todos" aria-pressed="${tFilter === 'todos'}">Todo</button>
+      <button class="tchip" data-tf="gates" aria-pressed="${tFilter === 'gates'}">Gates</button>
+      <button class="tchip" data-tf="flujos" aria-pressed="${tFilter === 'flujos'}">Flujos</button>
+      <button class="tchip" data-tf="criterios" aria-pressed="${tFilter === 'criterios'}">Criterios ↔ tests</button>
+    </div>`;
+
+  if (tFilter === 'todos' || tFilter === 'gates') {
+    h += `<h2 class="sec">Gates reales</h2>
+      <p class="sec-note">Snapshot de la última re-auditoría (${LAST_AUDIT}), no estado vivo.</p>
+      <div class="tw"><table><thead><tr><th>Gate</th><th>Comando</th><th>Estado</th><th>Nota</th></tr></thead><tbody>`;
+    for (const g of TESTS.gates) {
+      const pill = g.est === 'rojo' ? '<span class="pill stop">🔴 rojo</span>'
+                 : g.est === 'verde' ? '<span class="pill ok">🟢 verde</span>'
+                 : '<span class="pill idle">no aplica</span>';
+      h += `<tr><td><b>${g.n}</b></td><td><code>${g.cmd}</code></td><td>${pill}</td><td>${g.nota}</td></tr>`;
+    }
+    h += `</tbody></table></div>`;
+  }
+
+  if (tFilter === 'todos' || tFilter === 'flujos') {
+    h += `<h2 class="sec">Cobertura a altitud de flujo</h2>
+      <p class="sec-note">Los mismos siete recorridos de la pestaña Stack, con su evidencia.</p>`;
+    for (const f of TESTS.flows) {
+      const fp = f.pill === 'verde' ? '<span class="pill ok">🟢 clavado por test</span>'
+               : f.pill === 'ambar' ? '<span class="pill warn">🟠 solo camino feliz</span>'
+               : '<span class="pill stop">🔴 sin test</span>';
+      h += `<div class="ro"><h3>${f.t}</h3>
+        <div class="ro-meta">${fp}</div>
+        <p>${f.test}</p></div>`;
+    }
+  }
+
+  if (tFilter === 'todos' || tFilter === 'criterios') {
+    h += `<h2 class="sec">Contrato criterios ↔ tests</h2>
+      <p class="sec-note">Criterio sin test que lo proteja = <b>deuda de verificación</b>: puede estar hecho hoy y romperse mañana.</p>
+      <div class="tw"><table><thead><tr><th>Bloque</th><th>Criterios</th><th>Clavados</th><th>Deuda</th></tr></thead><tbody>`;
+    for (const c of TESTS.contrato) {
+      h += `<tr><td><b>${c.bt}</b></td><td>${c.total}</td>
+        <td>${c.clavados}</td>
+        <td><span class="pill stop">${c.total - c.clavados} sin test</span> ${c.nota}</td></tr>`;
+    }
+    h += `</tbody></table></div>`;
+  }
+  document.getElementById('p-tests').innerHTML = h;
+}
+
+/* ---------- referencias (read-only, sin data-id) ---------- */
+let rFilter = 'todas';
+function renderRefs() {
+  const falta = REFS.filter(r => r.fresc === 'falta').length;
+  let h = `<h2 class="sec">Catálogo de referencias</h2>
+    <p class="sec-note">El <b>CÓMO</b> técnico destilado: patrones, tradeoffs, citas y fecha.
+    Las fichas solo las <b>linkean</b> — pero además se cargan <b>por trigger</b>: el ejecutor lee toda referencia
+    cuyos triggers matcheen su encargo, aunque la ficha no la linkee.
+    <b>${REFS.length - falta} generadas · ${falta} faltan</b>, y cada una hay que generarla ANTES del encargo que la necesita.</p>
+
+    <div class="ro" style="border-color:var(--ok)">
+      <h3>🟢 S01 saldó 2 de las 5 — quedan ${falta}</h3>
+      <p class="strong">El 2026-07-19, el encargo de S01 generó <code>plugins-claude-code.md</code> y
+      <code>doc-arquitecto.md</code> antes de tocar nada, como manda el protocolo. La primera trajo el gotcha
+      que explica por qué el install no rompe: en <code>git-subdir</code> la url debe ser HTTPS completa.
+      <b>Se confirmó en la corrida real</b> (<code>SSH not configured, cloning via HTTPS</code>).</p>
+      <p><code>docs/business/</code> no aplica a este proyecto y está declarado así explícitamente:
+      <code>cartera</code> es herramienta interna del taller, sin mercado ni usuarios externos.</p></div>
+
+    <div class="filters">
+      <button class="rchip" data-rf="todas" aria-pressed="${rFilter === 'todas'}">Todas</button>
+      <button class="rchip" data-rf="falta" aria-pressed="${rFilter === 'falta'}">🔴 Faltantes (${falta})</button>
+      <button class="rchip" data-rf="volatil" aria-pressed="${rFilter === 'volatil'}">Territorio volátil</button>
+    </div>`;
+
+  const vis = REFS.filter(r => rFilter === 'todas' || (rFilter === 'falta' && r.fresc === 'falta') || (rFilter === 'volatil' && r.volatil));
+  const FRESC = {
+    falta:  ['stop', '🔴 faltante'],
+    refresco: ['warn', '🟠 pendiente de refresco'],
+    fresca: ['ok', '🟢 fresca']
+  };
+  for (const r of vis) {
+    const [fc, ft] = FRESC[r.fresc] || FRESC.falta;
+    h += `<div class="ro" style="border-color:var(--${fc === 'ok' ? 'ok' : fc === 'warn' ? 'warn' : 'stop'})">
+      <h3>${r.t}</h3>
+      <div class="ro-meta">
+        <span class="pill ${fc}">${ft}</span>
+        ${r.volatil ? '<span class="pill warn">territorio volátil · revalidar cada 3 meses</span>' : ''}
+        <span class="pill idle">${r.fecha || 'sin fecha'}</span>
+      </div>
+      <p>${r.q}</p>
+      <p><b>${r.fresc === 'fresca' ? 'Origen:' : 'Generar antes de:'}</b> ${r.antes}</p>
+      <p><b>La usan:</b> ${r.usa.join(' · ')}</p>
+      <p><b>Triggers:</b> ${r.trig.map(t => `<code>${t}</code>`).join(' ')}</p>
+      <p><code>${r.path}</code></p></div>`;
+  }
+  document.getElementById('p-refs').innerHTML = h;
+}
+
+/* ---------- ficha ---------- */
+function encargoText(b) {
+  const abiertos = b.pend.filter(p => ticks[p.id] !== 2);
+  const L = [];
+  L.push(`Encargo: ${b.titulo} — proyecto cartera (${REPO})`);
+  L.push(`Issue: https://github.com/${REPO}/issues/${b.issue}`);
+  L.push(`Tratamiento: ${b.trat === 'sdd' ? 'SDD completo (/sdd-new)' : 'directo'} · Talle ${b.talle}`);
+  L.push('');
+  L.push('## Planteamiento');
+  L.push(strip(b.planteamiento));
+  if (b.hallazgo) { L.push(''); L.push('## Hallazgo de la última auditoría'); L.push(strip(b.hallazgo)); }
+  if (b.gotcha) { L.push(''); L.push('## Gotcha conocido'); L.push(strip(b.gotcha)); }
+  L.push('');
+  L.push('## Método');
+  b.metodo.forEach((m, i) => L.push(`${i + 1}. ${strip(m)}`));
+  if (b.code) { L.push(''); L.push('```'); L.push(b.code); L.push('```'); }
+  L.push('');
+  L.push('## Criterios de cierre abiertos');
+  abiertos.forEach(p => L.push(`- [ ] ${strip(p.t)} (verificación: ${strip(p.v)})`));
+  L.push('');
+  L.push('## Referencias');
+  if (b.refs.length) b.refs.forEach(r => {
+    const R = REFS.find(x => x.id === r);
+    L.push(`- 🔴 docs/references/${r}.md — FALTA, generar antes de arrancar${R && R.volatil ? ' (territorio volátil)' : ''}`);
+  }); else L.push('- (ninguna)');
+  L.push('');
+  L.push('## Prerrequisitos');
+  if (b.prereq.length) b.prereq.forEach(p => L.push(`- ${p}`)); else L.push('- Ninguno');
+  L.push('');
+  L.push('Reglas: las decisiones de negocio NO se inventan — si una está pendiente, frená y pedila.');
+  L.push('Criterio de HECHO: funciona de punta a punta + resiste errores y bordes + verificado.');
+  return L.join('\n');
+}
+
+function openFicha(id) {
+  const b = byId(id);
+  if (!b) return;
+  const [pc, pt] = ESTADO_PILL[b.estado];
+  const [tc, tt] = TRAT_PILL[b.trat];
+
+  let h = `<button class="fx-close" id="fx-x" aria-label="Cerrar">×</button>
+    <h3>${b.titulo}</h3>
+    <div class="fx-meta">
+      <span class="pill ${pc}">${pt}</span>
+      <span class="pill ${tc}">${tt}</span>
+      <span class="talle">${b.talle}</span>
+      <a class="pill acc" href="https://github.com/${REPO}/issues/${b.issue}" target="_blank" rel="noopener">issue #${b.issue} ↗</a>
+    </div>
+    <h4>🎯 Planteamiento</h4><p>${b.planteamiento}</p>`;
+
+  if (b.hallazgo) h += `<h4>🔍 Hallazgo de la auditoría ${LAST_AUDIT}</h4><p>${b.hallazgo}</p>`;
+  h += `<h4>🛠️ Cómo trabajarlo</h4><ol>${b.metodo.map(m => `<li>${m}</li>`).join('')}</ol>`;
+  if (b.code) h += `<pre>${esc(b.code)}</pre>`;
+  if (b.gotcha) h += `<h4>⚠️ Gotcha conocido</h4><p>${b.gotcha}</p>`;
+
+  h += `<h4>✅ Criterios de cierre</h4><ul class="crit">`;
+  for (const p of b.pend) {
+    const st = ticks[p.id] || 0;
+    h += `<li class="${st === 2 ? 'green' : st === 1 ? 'amber' : ''}">
+      <input type="checkbox" id="ck-${p.id}" data-id="${p.id}" ${st ? 'checked' : ''} ${st === 2 ? 'disabled' : ''}>
+      <label for="ck-${p.id}">${p.t} <span class="talle">${EST[p.id] || '?'}</span>
+        <span class="verif">Verificación: ${p.v}</span></label></li>`;
+  }
+  h += `</ul>`;
+
+  h += `<h4>📚 Referencias</h4>`;
+  if (b.refs.length) {
+    h += `<ul>`;
+    for (const r of b.refs) {
+      const R = REFS.find(x => x.id === r);
+      h += `<li>🔴 <code>docs/references/${r}.md</code> — <b>falta, generar antes de arrancar</b>${R && R.volatil ? ' · territorio volátil' : ''}</li>`;
+    }
+    h += `</ul>`;
+  } else h += `<p>Ninguna.</p>`;
+
+  h += `<h4>⛓️ Prerrequisitos</h4>`;
+  h += b.prereq.length ? `<ul>${b.prereq.map(p => `<li>${p}</li>`).join('')}</ul>` : `<p>Ninguno.</p>`;
+
+  h += `<div class="btn-row">
+    <button class="btn" data-copy="${b.id}">Copiar encargo</button>
+    <a class="btn ghost" href="https://github.com/${REPO}/issues/${b.issue}" target="_blank" rel="noopener">Ver issue #${b.issue}</a>
+    <button class="btn ghost" id="fx-x2">Cerrar</button>
+  </div>`;
+
+  document.getElementById('fx-body').innerHTML = h;
+  document.getElementById('fx').showModal();
+}
+
+/* ---------- tabs ---------- */
+const TABS = [
+  {id:'tablero', l:'📋 Tablero', r:renderTablero},
+  {id:'plan', l:'🗓️ Plan de sesiones', r:renderPlan},
+  {id:'mapa', l:'🗺️ Mapa', r:renderMapa},
+  {id:'stack', l:'🔧 Stack', r:renderStack},
+  {id:'decisiones', l:'⚖️ Decisiones', r:renderDecisiones},
+  {id:'tests', l:'🧪 Tests', r:renderTests},
+  {id:'refs', l:'📚 Referencias', r:renderRefs}
+];
+
+function showTab(id) {
+  const t = TABS.find(x => x.id === id) || TABS[0];
+  TABS.forEach(x => {
+    document.getElementById('p-' + x.id).classList.toggle('on', x.id === t.id);
+    document.getElementById('tb-' + x.id).setAttribute('aria-selected', String(x.id === t.id));
+  });
+  t.r();
+  if (location.hash.slice(1) !== t.id) history.replaceState(null, '', '#' + t.id);
+}
+
+document.getElementById('tabs').innerHTML = TABS
+  .map(t => `<button role="tab" id="tb-${t.id}" data-tab="${t.id}" aria-selected="false">${t.l}</button>`)
+  .join('');
+
+/* ---------- eventos ---------- */
+function toast(msg) {
+  const el = document.getElementById('toast');
+  el.textContent = msg;
+  el.classList.add('on');
+  setTimeout(() => el.classList.remove('on'), 1800);
+}
+
+document.addEventListener('click', ev => {
+  const tab = ev.target.closest('[data-tab]');
+  if (tab) { showTab(tab.dataset.tab); return; }
+
+  const fic = ev.target.closest('[data-ficha]');
+  if (fic) { openFicha(fic.dataset.ficha); return; }
+
+  const cp = ev.target.closest('[data-copy]');
+  if (cp) {
+    const b = byId(cp.dataset.copy);
+    navigator.clipboard.writeText(encargoText(b))
+      .then(() => toast('Encargo copiado ✓'))
+      .catch(() => toast('No se pudo copiar'));
+    return;
+  }
+
+  if (ev.target.id === 'fx-x' || ev.target.id === 'fx-x2') {
+    document.getElementById('fx').close();
+    return;
+  }
+
+  const df = ev.target.closest('[data-df]');
+  if (df) { dFilter = df.dataset.df; renderDecisiones(); return; }
+  const tf = ev.target.closest('[data-tf]');
+  if (tf) { tFilter = tf.dataset.tf; renderTests(); return; }
+  const rf = ev.target.closest('[data-rf]');
+  if (rf) { rFilter = rf.dataset.rf; renderRefs(); return; }
+});
+
+document.addEventListener('change', ev => {
+  const ck = ev.target.closest('input[data-id]');
+  if (!ck) return;
+  const id = ck.dataset.id;
+  if (ticks[id] === 2) return;              // verde no se toca desde la UI
+  if (ck.checked) { ticks[id] = 1; } else { delete ticks[id]; }
+  save();
+  ck.closest('li').classList.toggle('amber', ck.checked);
+  renderStrip();
+  toast(ck.checked ? 'Marcado — queda ámbar hasta la re-auditoría' : 'Desmarcado');
+});
+
+window.addEventListener('hashchange', () => showTab(location.hash.slice(1)));
+
+renderStrip();
+showTab(location.hash.slice(1) || 'tablero');
+</script>
