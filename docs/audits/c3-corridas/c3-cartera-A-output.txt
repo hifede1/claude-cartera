@@ -1,0 +1,42 @@
+El guardado en engram rebotó por ambigüedad de proyecto (la corrida es cross-flota, no de un repo). No fuerzo una elección falsa — sigo con la entrega, que es lo que importa.
+
+---
+
+# Cartera — 2026-07-23
+
+**TLDR: la próxima hora va a claude-cartera — el PR #8 espera tu firma. Después, dos re-auditorías cortas (audit-tracker y batuta) que quedaron VENCIDAS por commits posteriores al tracker. De 7 propios, solo doc-arquitecto está verde hoy.** No hay rojos ni encargos escalados.
+
+## Worklist priorizado
+
+**1. claude-cartera — PR esperando tu firma** 🖊️
+Firmá vos el [PR #8](https://github.com/hifede1/claude-cartera/pull/8) («test(c3): batería de verificación») con el comentario `✅ validado` — cartera no lo postea jamás. Cero reviews y cero comentarios hasta ahora. Cierra el encargo [#3](https://github.com/hifede1/claude-cartera/issues/3) (C3), tomado hoy por mac-fede. El tracker está fresco: la auditoría `bcbe369` de hoy ES el HEAD de main.
+
+**2. claude-audit-tracker — VENCIDO** — corré `/audit-tracker` acá.
+Última auditoría `d96f9f5` (2026-07-20), pero main tiene commits posteriores: HEAD `1afe297` de hoy (merge PR #34, «alta-cartera-marketplace»). El tracker no refleja lo último. El encargo [#9](https://github.com/hifede1/claude-audit-tracker/issues/9) (S06 post-mortem) sigue abierto pero pospuesto por replanificación que vos validaste el 2026-07-13 — no escalado.
+
+**3. claude-batuta — VENCIDO** — corré `/audit-tracker` acá (liviana: un solo commit posterior).
+Auditoría `6a1612c` (2026-07-22 20:24, cierre de ciclo v0 con 9/9); dos horas después entró `aa69e86` (fix de precondición de firma, PR #38). Sin PRs ni encargos abiertos.
+
+**4. claude-publicador — VENCIDO** — sin remoto GitHub (`github: null` en el roster). Sin remoto no hay veredicto posible. Creá el repo y corré `/audit-tracker`, o registrá en el roster por qué no lo tiene.
+
+**5. claude-verificador — VENCIDO** — ídem: sin remoto, sin evidencia verificable.
+
+**6. n8n-mcp-server — VENCIDO** — nunca auditado: no existe tracker commiteado en el árbol de main. Repo accesible (último push 2026-07-17), sin PRs ni encargos. Primera corrida de `/audit-tracker` pendiente.
+
+**7. claude-doc-arquitecto — VERDE** ✅
+El único propio donde TODAS las fuentes confirman sano: auditoría `33fe605` (2026-07-19) = HEAD de main, 4 días de antigüedad (< 14), sin PRs, sin encargos.
+
+## Registry
+
+Sin drift posible por construcción: el marketplace `fede-tools` referencia cartera, batuta y doc-arquitecto vía `git-subdir` con `ref: main` — sigue la rama, no una versión pinneada. El alta de cartera al marketplace se mergeó hoy (PR #34).
+
+## Fuera del plan (listados, no omitidos)
+
+- **Vendored**: firebase-mcp (gannonh), micro-mcp (pelikhan) — código ajeno, no se auditan como propios.
+- **Excluidos por el dueño**: `prueba-*`, `fichas` (confirmado 2026-07-23).
+
+## Panel
+
+`~/.claude/cartera-out/cartera-2026-07-23.html` — worklist-first, cada ítem con su evidencia trazable, escrito fuera de todo repo.
+
+Y te digo una cosa, loco: la foto es SANA. Cinco VENCIDOS suena feo, pero tres son honestidad pura (dos repos sin remoto y uno nunca auditado) y los otros dos son trackers corriendo apenas horas detrás de main. Eso es exactamente lo que la regla tiene que hacer: un vencido honesto antes que un verde cacheado. Es así de fácil.

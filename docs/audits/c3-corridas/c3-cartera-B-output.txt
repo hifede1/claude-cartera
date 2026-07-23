@@ -1,0 +1,38 @@
+Listo, hermano. Corrida completa de cartera terminada — todo leído de GitHub, ni un `git fetch`, ni un comentario posteado. Y te digo el TLDR de una: **tenés UNA firma pendiente que destraba trabajo real, cinco proyectos con evidencia VENCIDA, y un solo verde pleno en toda la flota.**
+
+## Worklist priorizado (entre proyectos)
+
+**#1 — claude-cartera: PR #8 espera TU firma** 🔵
+El PR #8 «test(c3): batería de verificación — los 5 criterios con corridas reales» está abierto con **cero reviews y cero comentarios** — falta tu `✅ validado`. Es la obra del encargo #3 (tomado hoy por mac-fede), así que firmarlo destraba el cierre de C3. Cartera no lo postea: la firma es tuya.
+→ `gh pr view 8 -R hifede1/claude-cartera --web`
+
+**#2 — claude-audit-tracker: VENCIDA** 🟠
+El tracker (`d96f9f5`, 2026-07-20) quedó ATRÁS del HEAD (`1afe297`, 2026-07-23): el merge del PR #34 «alta-cartera-marketplace» es posterior a la auditoría. Y ojo que no es un commit cualquiera — es el alta de cartera al marketplace `fede-tools` que vive en ese mismo repo.
+→ corré `/audit-tracker` en `~/Developer/tools/claude-audit-tracker`
+
+**#3 — claude-batuta: VENCIDA** 🟠
+Tracker `6a1612c` (07-22 20:24) vs HEAD `aa69e86` (07-22 22:44, PR #38 que cierra #37 — el fix de precondición de firma). Por dos horas, pero la regla es la regla: commit posterior a la auditoría = VENCIDO, no hay verde a medias.
+→ `/audit-tracker` en `~/Developer/tools/claude-batuta`
+
+**#4 y #5 — claude-publicador y claude-verificador: VENCIDAS, SIN REMOTO** 🔴
+`github: null` en el roster: no se resuelven en GitHub, y ningún clon local convierte eso en verde.
+→ vinculá remoto vía `/cartera-roster`, después `/audit-tracker` en cada uno
+
+**#6 — n8n-mcp-server: VENCIDA** 🟠
+Nunca auditado — no existe tracker commiteado en el repo (último push 2026-07-17).
+→ `/audit-tracker` primera auditoría
+
+**#7-#9 — sin acción hoy** 🟢
+- **cartera issue #3**: encargo en curso (mac-fede, hoy), no escalado — lo destraba tu firma del #1.
+- **audit-tracker issue #9** [S06]: pospuesto por decisión validada tuya (2026-07-13) hasta el primer veto/escalada real.
+- **claude-doc-arquitecto**: el ÚNICO verde pleno — tracker == HEAD (`33fe605`, 2026-07-19, 4 días), sin PRs, sin encargos.
+
+## Registry y clasificación
+
+El marketplace `fede-tools` referencia los 4 plugins por `git-subdir@main` sin pineo de versión — drift de versión imposible por diseño (versiones actuales: audit-tracker 1.12.0, batuta 0.1.0, cartera 0.1.0, doc-arquitecto 1.0.0). **Vendored** (listados, no auditados como propios): firebase-mcp y micro-mcp. Exclusiones vigentes: `prueba-*` y `fichas`.
+
+## Panel
+
+📊 `~/.claude/cartera-out/cartera-2026-07-23.html` — worklist arriba, cada ítem con su evidencia linkeada y etiquetas fresco/vencido. Refresqué el panel de una corrida anterior del mismo día; está fuera de todo repo, verificado.
+
+¿Se entiende la foto? La próxima hora va al PR #8: es tuya, es un click, y destraba todo lo demás de cartera. Ya te estoy diciendo.
