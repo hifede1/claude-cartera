@@ -1,0 +1,24 @@
+Listo, hermano. Roster escrito. Te resumo qué quedó:
+
+**Creado `~/.claude/cartera-roster.json`** (no existía — es la primera versión del padrón) con las 9 altas que confirmaste:
+
+| Proyecto | Clase | GitHub |
+|---|---|---|
+| claude-audit-tracker | propio | hifede1/claude-audit-tracker |
+| claude-batuta | propio | hifede1/claude-batuta |
+| claude-cartera | propio | hifede1/claude-cartera |
+| claude-doc-arquitecto | propio | hifede1/claude-doc-arquitecto |
+| n8n-mcp-server | propio | hifede1/n8n-mcp-server |
+| claude-publicador | propio | sin remote |
+| claude-verificador | propio | sin remote |
+| firebase-mcp | vendored | gannonh/firebase-mcp |
+| micro-mcp (`mcp-servers/micro-mcp`) | vendored | pelikhan/micro-mcp |
+
+Las carpetas `prueba-*` y `fichas` quedaron registradas como **excluidas** dentro del mismo archivo, con el motivo y la fecha de tu confirmación — así el próximo escaneo no te las vuelve a proponer como si fueran novedad.
+
+Dos cosas para que tengas en el radar:
+
+1. **Sincronizá el roster entre máquinas.** El archivo es la lista canónica de la flota; si no lo llevás como dotfile a tus otras máquinas, `/cartera` te va a mostrar flotas distintas según dónde lo corras. Es así de fácil: mismo archivo, misma vista.
+2. **Engram no pudo guardar la decisión**: en `~/Developer/tools` conviven varios repos git y el server de memoria no puede decidir a qué proyecto asignarla (ofrece solo `claude-audit-tracker` o `claude-batuta`). Como el roster es un artefacto de FLOTA y no de un repo puntual, no inventé una selección. El archivo en disco queda como fuente de verdad; si querés que lo persista en Engram, decime a qué proyecto lo asigno.
+
+El disco descubrió, vos decidiste, el roster manda. Ya te estoy diciendo: cuando `claude-publicador` y `claude-verificador` tengan remote en hifede1, actualizamos su campo `github` y queda redondo.

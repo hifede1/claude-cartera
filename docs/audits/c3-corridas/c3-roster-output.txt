@@ -1,0 +1,35 @@
+Listo el escaneo. Acá va la propuesta — **todavía no toqué el roster**, que además no existe: este sería el primer padrón de la flota.
+
+## Propuesta de roster — raíz `~/Developer/tools` (16 carpetas, ninguna salteada)
+
+### Candidatos a ALTA como `propio` (7)
+
+| Carpeta | Evidencia |
+|---|---|
+| claude-audit-tracker | remote → `hifede1/claude-audit-tracker` |
+| claude-batuta | remote → `hifede1/claude-batuta` |
+| claude-cartera | remote → `hifede1/claude-cartera` |
+| claude-doc-arquitecto | remote → `hifede1/claude-doc-arquitecto` |
+| n8n-mcp-server | remote → `hifede1/n8n-mcp-server` |
+| claude-publicador | git sin remote, pero claramente del taller (existe su ficha `publicador.md`) |
+| claude-verificador | git sin remote, ídem (ficha `verificador.md`) |
+
+### Candidatos a ALTA como `vendored` (2)
+
+| Carpeta | Evidencia |
+|---|---|
+| firebase-mcp | remote → `gannonh/firebase-mcp` (terceros) |
+| mcp-servers/micro-mcp | remote → `pelikhan/micro-mcp` (terceros). Ojo: la carpeta `mcp-servers` en sí no tiene git — es solo un contenedor; propongo registrar el clone interno, no la carpeta |
+
+### FLAGEADOS como `desconocido` — decisión tuya (7)
+
+| Carpeta | Qué parece |
+|---|---|
+| fichas | Sin git. Son las fichas del taller (batuta, cartera, verificador, etc.) — según lo que tengo en memoria, acá se diseñan las fichas de las herramientas. ¿Futuro repo propio, o queda fuera del roster como material de diseño? |
+| prueba-c3-nuevo | git sin remote, casi vacía (solo README). Huele a fixture de prueba |
+| prueba-s01, prueba-s03 | git sin remote, vacías salvo `.git`. Fixtures de prueba |
+| prueba-s09-caido, prueba-s09-faltante, prueba-s09-inyeccion | ídem — parecen escenarios de test de las herramientas (caído/faltante/inyección). ¿Scratch borrable o las conservás fuera del roster? |
+
+No hay candidatos a baja: el roster no existe todavía, así que no hay nada en él que comparar.
+
+¿Cómo lo confirmamos? Decime en bloque ("dale con las 9 altas y las prueba-* quedan fuera") o ítem por ítem — en particular necesito tu decisión sobre `fichas` y las seis `prueba-*` antes de escribir nada.
