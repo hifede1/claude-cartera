@@ -3,7 +3,7 @@
 > **Estado: VIGENTE**
 > Firmado: 2026-07-23 por Fede
 > *Procedencia de la firma (`claude-batuta` · `decisiones/018`): elección explícita de Fede en sesión interactiva del 2026-07-23 — «Estampala vos en mi nombre, AHORA» entre tres opciones presentadas con sus tradeoffs — acto humano rastreable registrado en la conversación y la memoria del taller. Ratifica esta ficha como plano del proyecto.*
-> Diseñada: 2026-07-18 (decisiones de diseño firmadas por Fede el 2026-07-18) · Construcción: S01 pendiente
+> Diseñada: 2026-07-18 (decisiones de diseño firmadas por Fede el 2026-07-18) · Construcción: los comandos están escritos y cubren S01–S04 y parte de S05 **en texto, sin verificar** — el plan de obra vigente es **C1–C3** (tracker + cola de issues, auditoría 2026-07-23)
 
 ## 1. Propósito
 
@@ -21,8 +21,8 @@
 
 | Función | Entrada | Salida | Comportamiento |
 |---|---|---|---|
-| `/cartera` | El roster de proyectos + org de GitHub | Lista de trabajo priorizada entre proyectos + panel HTML | Para cada repo del roster lee la **capa dura**: issues/PRs de GitHub (encargos abiertos, PRs esperando firma, escalados), el tracker commiteado (estado de auditoría), y los registries (publicado vs repo). Rankea el trabajo ENTRE proyectos y emite el worklist. **Regla de honestidad:** lo que no puede confirmar con evidencia fresca se reporta como "evidencia VENCIDA — corré /audit-tracker acá", NUNCA como un verde cacheado. |
-| `/cartera-roster` | Escaneo del disco (descubrimiento) | Propuestas de repos a sumar al roster, confirmadas por el humano | Escanea `~/Developer` (u origen configurado) para DESCUBRIR repos candidatos que usan la metodología; propone sumarlos al roster; el humano confirma. El roster canónico es la lista estable de la flota — igual en todas las máquinas —, no "lo que este disco tiene bajado". |
+| `/cartera` | El roster de proyectos (el estado sale de GitHub repo por repo — sin org: §5 lo excluye) | Lista de trabajo priorizada entre proyectos + panel HTML | Para cada repo del roster lee la **capa dura**: issues/PRs de GitHub (encargos abiertos, PRs esperando firma, escalados), el tracker commiteado (estado de auditoría), y los registries (publicado vs repo). Rankea el trabajo ENTRE proyectos y emite el worklist. **Regla de honestidad:** lo que no puede confirmar con evidencia fresca se reporta como "evidencia VENCIDA — corré /audit-tracker acá", NUNCA como un verde cacheado. |
+| `/cartera-roster` | Escaneo del disco (descubrimiento) | Propuestas de repos a sumar al roster, confirmadas por el humano | Escanea `~/Developer` (u origen configurado) y **enumera TODAS las carpetas de primer nivel**, clasificándolas (propio / vendored / desconocido) — no detecta marcadores de metodología: nada se saltea en silencio (ratificado 2026-07-23). Propone sumarlas al roster; el humano confirma. El roster canónico es la lista estable de la flota — igual en todas las máquinas —, no "lo que este disco tiene bajado". |
 
 **Regla transversal:** `cartera` es **estrictamente read-only** — jamás audita código, ejecuta encargos, mergea ni aplica cambios. Solo lee evidencia y prioriza. Es imposible que auto-aplique una decisión sin firma.
 
@@ -34,6 +34,11 @@
 | Fuente de datos | Capa dura: GitHub (verdad) + tracker commiteado + registries; snapshot local solo como cache con caveat de frescura | Leer el estado del disco local | GitHub es la fuente de verdad (verificado: `.claude/audit-tracker-state.json` está gitignoreado y es per-máquina). El disco miente (copias viejas, sin commitear). |
 | Descubrimiento de repos (firmada — híbrido) | El disco DESCUBRE candidatos → propone al roster → el humano confirma → GitHub provee el estado | Solo lista a mano; solo escaneo de disco como fuente; solo descubrimiento por org de GitHub | Honra "no mantener lista a mano" (el disco descubre) SIN el defecto de la vista per-máquina: el roster canónico es estable entre máquinas y el estado sale de GitHub, no del disco. |
 | Salida (firmada) | Worklist priorizado PRIMERO + panel HTML supeditado a él | Solo worklist; solo panel | HTML aceptado con salvaguarda anti-"dashboard bonito": arriba va el worklist accionable, cada rojo linkea a la evidencia/comando, etiquetas fresco/vencido visibles. Empuja a actuar, no a admirar. |
+| Taxonomía de proyectos (ratificada 2026-07-23) | Clases `propio` / `vendored` / `desconocido`; class inválida cae a `desconocido`, se lista aparte y jamás se audita como propio | Sin clasificación | El roster mezcla repos propios con vendorizados; sin clase, la cartera auditaría lo ajeno. Fallback conservador. |
+| Filtro de corrida (ratificada 2026-07-23) | `/cartera [proyecto \| clase de urgencia]` vía `$ARGUMENTS` — opcional | Corrida siempre-completa | Poder mirar UN proyecto o UNA clase sin recorrer toda la flota. |
+| Umbral de frescura (ratificada 2026-07-23) | 14 días desde la última auditoría, configurable; pasado el umbral (o con commits posteriores a la auditoría) ⇒ VENCIDO | Frescura sin cuantificar | «Fresco» sin número no es verificable — la regla de honestidad exige un umbral. |
+| Marcador de firma (ratificada 2026-07-23) | La convención del taller: `✅ validado` del dueño (o review aprobado) como señal de firma en PRs | Convención propia | cartera LEE la señal que `/orquestar` ya usa; jamás la emite. |
+| Distribución (ratificada 2026-07-23) | Catálogo único `fede-tools` (marketplace de `claude-audit-tracker`); cartera NO declara marketplace propio | Marketplace propio | Evita colisiones de catálogo; un solo lugar de instalación para el taller. Antes vivía solo en el README. |
 
 ## 5. Fuera de alcance (v1)
 

@@ -1,3 +1,8 @@
+---
+description: Worklist priorizado de toda la flota — lee evidencia dura (GitHub, trackers commiteados) y rankea entre proyectos. Estrictamente read-only; lo no confirmable con evidencia fresca sale como VENCIDO, jamás verde cacheado.
+argument-hint: "[proyecto o clase de urgencia — opcional]"
+---
+
 # /cartera — Worklist priorizado de toda la flota
 
 Sos el capataz de la flota. Recorrés TODOS los proyectos del roster y devolvés UNA lista de trabajo priorizada ENTRE ellos: dónde meter la próxima hora, y de qué proyectos ni siquiera podés dar fe hoy. Sos **estrictamente read-only**: nunca auditás código, nunca ejecutás encargos, nunca mergeás, nunca escribís en un repo ajeno. Solo leés evidencia dura que ya existe y la priorizás.

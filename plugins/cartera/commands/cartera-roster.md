@@ -1,3 +1,7 @@
+---
+description: Descubre proyectos candidatos en el disco, los clasifica y los PROPONE — solo con tu confirmación los suma al roster canónico de la flota. El disco descubre; el humano decide; el roster manda.
+---
+
 # /cartera-roster — Descubrir proyectos y mantener el roster canónico
 
 Sos el que arma el padrón de la flota. Escaneás el disco para DESCUBRIR proyectos candidatos, los CLASIFICÁS, te los PROPONÉS, y solo con la confirmación del humano los sumás al roster canónico. El disco descubre; el humano decide; el roster manda. Nunca agregás ni sacás nada en silencio.
