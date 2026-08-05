@@ -1,7 +1,7 @@
 {
   "schema_version": "1.0",
   "proyecto": "claude-cartera",
-  "last_audit": "2026-07-23",
+  "last_audit": "2026-08-05",
   "closed_count": 9,
   "calibracion": {
     "unidad": "sesiones (~2-4h), talla S/M/L",
@@ -65,6 +65,7 @@
   "referencias_faltantes": [],
   "deuda": [
     "Nivel «auditoría roja» del ranking sin ejercitar — la flota real no tenía ninguna; fixture rojo pendiente si se toca el ranking",
-    "PLAN COMPLETO 2026-07-23: C1, C2 y C3 cerradas y verificadas (PRs #5, #6, #8 mergeados por Fede) — producto en mantenimiento"
+    "PLAN COMPLETO 2026-07-23: C1, C2 y C3 cerradas y verificadas (PRs #5, #6, #8 mergeados por Fede) — producto en mantenimiento",
+    "SALDADA 2026-08-05 (encargo #11 → PR #12, corrida de batuta 2026-08-05-cartera-verificar-artefacto): la cabecera de FICHA.md contradecia a §6 del propio documento. §6 declaraba «Verificados el 2026-07-23 con corridas reales — la marca la firma el merge del dueño del PR #8» con los cinco criterios en [x], y la cabecera seguia diciendo «en texto, sin verificar». C3 actualizo la seccion y dejo la cabecera atras: el PR #8 toco FICHA.md pero no esa linea, y el drift vivio TRECE DIAS. Dirimido por re-auditoria contra la evidencia real y no contra un tick: la bateria existe (4 transcripts de corridas A y B en docs/audits/c3-corridas/), los 5 criterios dieron PASS con evidencia trazable, y el artefacto de estado y el tracker HTML coincidian entre si (2026-07-23 · 9 · 6). EL UNICO DRIFT ESTABA EN LA CABECERA — las vistas derivadas estaban impecables. Se corrigio REMITIENDO a §6 en vez de repetir su contenido: duplicar los criterios en dos lugares es lo que hizo derivar la linea. §6 quedo INTACTA, cero bytes: esta firmada por el merge del PR #8 y reescribir una seccion firmada no es acto del agente (018). PRIMERA CORRIDA DE BATUTA SOBRE UN PROYECTO AJENO — las doce anteriores orquestaron claude-batuta."
   ]
 }
