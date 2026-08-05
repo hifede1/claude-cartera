@@ -3,7 +3,13 @@
 > **Estado: VIGENTE**
 > Firmado: 2026-07-23 por Fede
 > *Procedencia de la firma (`claude-batuta` · `decisiones/018`): elección explícita de Fede en sesión interactiva del 2026-07-23 — «Estampala vos en mi nombre, AHORA» entre tres opciones presentadas con sus tradeoffs — acto humano rastreable registrado en la conversación y la memoria del taller. Ratifica esta ficha como plano del proyecto.*
-> Diseñada: 2026-07-18 (decisiones de diseño firmadas por Fede el 2026-07-18) · Construcción: los comandos están escritos y cubren S01–S04 y parte de S05 **en texto, sin verificar** — el plan de obra vigente es **C1–C3** (tracker + cola de issues, auditoría 2026-07-23)
+> Diseñada: 2026-07-18 (decisiones de diseño firmadas por Fede el 2026-07-18) · Construcción: **VERIFICADA con corridas reales el 2026-07-23** — los criterios y su evidencia viven en [§6](#6-criterios-de-aceptación), que es su única fuente · Plan de obra **C1–C3 COMPLETO** (tracker + cola de issues; el artefacto declara «producto en mantenimiento»)
+>
+> *Esta línea decía «en texto, sin verificar» hasta el 2026-08-05, cuando ya llevaba trece días
+> contradiciendo a §6 del propio documento: C3 marcó los cinco criterios y su cabecera quedó atrás.
+> Se corrige **remitiendo** a §6 en vez de repetir su contenido — duplicarlo es lo que la hizo derivar.
+> Dirimido por re-auditoría delegada (ruteo de `batuta`, fase 1) contra la evidencia real:
+> `docs/audits/c3-bateria-2026-07-23.md` y los transcripts de `c3-corridas/`.*
 
 ## 1. Propósito
 
