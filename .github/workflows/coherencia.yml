@@ -1,0 +1,37 @@
+name: coherencia
+
+# El primer workflow de este repo (C4, 2026-08-07).
+#
+# Corre LOS DOS scripts, y ese orden importa: si sólo corriera el chequeo, el
+# día que alguien rompa la DETECCIÓN el PR seguiría verde. La batería es la que
+# garantiza que el cable sigue siendo un cable y no un cartel.
+#
+# ⚠️ LÍMITE DECLARADO: `main` de este repo NO tiene branch protection al
+# 2026-08-07. Mientras eso siga así, un rojo acá **informa pero no bloquea**.
+# Activarla es un acto del dueño —un PUT a la API de GitHub, egreso fuera del
+# alcance de v0— y queda como paso siguiente de C4, no ejecutado por el agente.
+
+on:
+  pull_request:
+    paths:
+      - 'docs/**'
+      - '.github/scripts/**'
+      - '.github/workflows/coherencia.yml'
+  push:
+    branches: [main]
+    paths:
+      - 'docs/**'
+      - '.github/scripts/**'
+
+jobs:
+  coherencia:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: 1· El cable — ¿las vistas coinciden y el plano no se contradice?
+        run: bash .github/scripts/coherencia-cartera.sh .
+
+      - name: 2· La batería sembrada — ¿el cable DETECTA?
+        run: bash .github/scripts/bateria-sembrada.sh .
