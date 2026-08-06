@@ -6,22 +6,52 @@ name: coherencia
 # día que alguien rompa la DETECCIÓN el PR seguiría verde. La batería es la que
 # garantiza que el cable sigue siendo un cable y no un cartel.
 #
-# ⚠️ LÍMITE DECLARADO: `main` de este repo NO tiene branch protection al
-# 2026-08-07. Mientras eso siga así, un rojo acá **informa pero no bloquea**.
-# Activarla es un acto del dueño —un PUT a la API de GitHub, egreso fuera del
-# alcance de v0— y queda como paso siguiente de C4, no ejecutado por el agente.
+# ── SIN FILTROS `paths`, Y NO ES DESCUIDO ───────────────────────────────
+# La primera versión de este archivo (PR #18) los tenía, y el cable NO CORRIÓ
+# NUNCA: cero runs, ni con el PR, ni con un commit vacío, ni tras el merge a
+# `main`. Quedó instalado y muerto — un cartel con formato de YAML.
+#
+# La lección ya estaba pagada y escrita en el repo hermano
+# (`claude-batuta/.github/workflows/coherencia.yml`), treinta líneas
+# explicando lo mismo:
+#
+#   «un workflow con `paths` NO CORRE cuando el PR toca solo archivos fuera de
+#    la lista — y un check requerido que no corre nunca reporta, así que el PR
+#    queda BLOQUEADO PARA SIEMPRE esperando algo que no va a llegar. El costo
+#    de correr siempre son ~20 segundos por PR. El costo de la otra opción es
+#    un PR que no se puede mergear y nadie sabe por qué.»
+#
+# **Estaba a un `rg` de distancia y no se leyó antes de escribir este archivo.**
+# Se deja acá para que el conocimiento no viva sólo en el repo que lo pagó.
+#
+# ── `workflow_dispatch` ES LA SALIDA DE EMERGENCIA ──────────────────────
+# Cuando un evento no engancha —y pasó— la única forma de postear el check al
+# mismo head SHA es forzarlo a mano:
+#
+#     gh workflow run coherencia --ref <rama>
+#
+# La primera versión no lo tenía, así que cuando el cable no corrió **no había
+# manera de obligarlo**. Un control sin puerta manual es un control que, ante
+# la primera rareza, deja de existir sin aviso.
+#
+# ── OTRA PUERTA CONOCIDA, heredada del repo hermano ──────────────────────
+# Los marcadores de omisión de CI en el mensaje del commit HEAD —skip-ci,
+# ci-skip, no-ci, entre corchetes y con espacio en vez de guion— suprimen la
+# corrida igual, y una corrida omitida tampoco crea check run.
+# ⚠️ Por eso están escritos CON GUION: en el repo hermano, el commit que
+# documentó la trampa la escribió en su forma literal y GitHub la leyó como la
+# DIRECTIVA — el commit que explicaba el problema se auto-suprimió con él.
+#
+# ── LÍMITE DECLARADO ────────────────────────────────────────────────────
+# `main` NO tiene branch protection al 2026-08-07. Mientras siga así, un rojo
+# **informa pero no bloquea**. Activarla es acto del dueño —un PUT a la API,
+# egreso fuera del alcance de v0— y queda como paso siguiente.
 
 on:
   pull_request:
-    paths:
-      - 'docs/**'
-      - '.github/scripts/**'
-      - '.github/workflows/coherencia.yml'
   push:
     branches: [main]
-    paths:
-      - 'docs/**'
-      - '.github/scripts/**'
+  workflow_dispatch:
 
 jobs:
   coherencia:
