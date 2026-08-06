@@ -59,7 +59,9 @@
       "pendientes": []
     }
   ],
-  "plan": [],
+  "plan": [
+    "C4 — Cablear la coherencia: chequeo de puntero (la cabecera remite a §6) + chequeo de vistas (6 campos) + batería sembrada con espejos. Abierta 2026-08-07, encargo #17. La protección de rama queda declarada como paso siguiente y NO ejecutada: es acto del dueño."
+  ],
   "decisiones_pendientes": [],
   "referencias": [],
   "referencias_faltantes": [],
