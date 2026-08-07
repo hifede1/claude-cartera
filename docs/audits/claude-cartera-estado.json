@@ -1,8 +1,8 @@
 {
   "schema_version": "1.0",
   "proyecto": "claude-cartera",
-  "last_audit": "2026-08-05",
-  "closed_count": 9,
+  "last_audit": "2026-08-07",
+  "closed_count": 14,
   "calibracion": {
     "unidad": "sesiones (~2-4h), talla S/M/L",
     "actores": "Fede + una máquina (esta)",
@@ -57,17 +57,26 @@
       "estado": "hecho",
       "resumen": "CERRADA C1: FICHA reconciliada — cabecera real, org fuera, 6 ratificaciones firmadas. Los 5 checkboxes del §6 marcados en C3.",
       "pendientes": []
+    },
+    {
+      "id": "c07",
+      "nombre": "C4 · Cablear la coherencia — el primer CI del repo",
+      "zona": "Verificación — donde las reglas dejan de ser intenciones",
+      "estado": "hecho",
+      "resumen": "Cerrada 2026-08-06 (encargos #17 → PR #18 y #19 → PR #20). PRIMER WORKFLOW DEL REPO. Dos chequeos + bateria de 13 escenarios con espejos. CHEQUEO 1: la cabecera no contradice a §6, BIDIRECCIONAL y anclado en PUNTERO —la presencia del link— y JAMAS en lexico. La version lexica se descarto con evidencia dura: la cabecera contiene la frase «sin verificar» DENTRO de la nota que documenta el drift ya corregido, asi que un chequeo de palabras daria ROJO sobre el documento correcto, y el unico modo de ponerlo verde seria BORRAR esa nota. Un cable que presiona a destruir el registro es peor que no tener cable; el espejo s_frase_en_nota_historica existe para que nadie lo revierta. CHEQUEO 2: las dos vistas coinciden en SEIS campos, y los tres ultimos —deuda/DEBT, CHANGELOG que respalde LAST_AUDIT, plan/PLAN— salen de una medicion: el drift del 2026-08-05 vivia justo ahi y una version mas chica del cable habria dado VERDE sobre el. La deteccion se probo ROMPIENDOLA a proposito. Origen de la sesion: el pase adversarial del plan (wf_ab23fef8-63a, 4 lentes, 35 crudos, 5 EN PIE todas alta) DEMOLIO los dos chequeos de la version 1 y encontro ademas que el repo YA estaba driftado por el propio agente — y que el cable propuesto NO lo habria detectado.",
+      "pendientes": []
     }
   ],
-  "plan": [
-    "C4 — Cablear la coherencia: chequeo de puntero (la cabecera remite a §6) + chequeo de vistas (6 campos) + batería sembrada con espejos. Abierta 2026-08-07, encargo #17. La protección de rama queda declarada como paso siguiente y NO ejecutada: es acto del dueño."
-  ],
+  "plan": [],
   "decisiones_pendientes": [],
   "referencias": [],
   "referencias_faltantes": [],
   "deuda": [
     "Nivel «auditoría roja» del ranking sin ejercitar — la flota real no tenía ninguna; fixture rojo pendiente si se toca el ranking",
     "PLAN COMPLETO 2026-07-23: C1, C2 y C3 cerradas y verificadas (PRs #5, #6, #8 mergeados por Fede) — producto en mantenimiento",
-    "SALDADA 2026-08-05 (encargo #11 → PR #12, corrida de batuta 2026-08-05-cartera-verificar-artefacto): la cabecera de FICHA.md contradecia a §6 del propio documento. §6 declaraba «Verificados el 2026-07-23 con corridas reales — la marca la firma el merge del dueño del PR #8» con los cinco criterios en [x], y la cabecera seguia diciendo «en texto, sin verificar». C3 actualizo la seccion y dejo la cabecera atras: el PR #8 toco FICHA.md pero no esa linea, y el drift vivio TRECE DIAS. Dirimido por re-auditoria contra la evidencia real y no contra un tick: la bateria existe (4 transcripts de corridas A y B en docs/audits/c3-corridas/), los 5 criterios dieron PASS con evidencia trazable, y el artefacto de estado y el tracker HTML coincidian entre si (2026-07-23 · 9 · 6). EL UNICO DRIFT ESTABA EN LA CABECERA — las vistas derivadas estaban impecables. Se corrigio REMITIENDO a §6 en vez de repetir su contenido: duplicar los criterios en dos lugares es lo que hizo derivar la linea. §6 quedo INTACTA, cero bytes: esta firmada por el merge del PR #8 y reescribir una seccion firmada no es acto del agente (018). PRIMERA CORRIDA DE BATUTA SOBRE UN PROYECTO AJENO — las doce anteriores orquestaron claude-batuta."
+    "SALDADA 2026-08-05 (encargo #11 → PR #12, corrida de batuta 2026-08-05-cartera-verificar-artefacto): la cabecera de FICHA.md contradecia a §6 del propio documento. §6 declaraba «Verificados el 2026-07-23 con corridas reales — la marca la firma el merge del dueño del PR #8» con los cinco criterios en [x], y la cabecera seguia diciendo «en texto, sin verificar». C3 actualizo la seccion y dejo la cabecera atras: el PR #8 toco FICHA.md pero no esa linea, y el drift vivio TRECE DIAS. Dirimido por re-auditoria contra la evidencia real y no contra un tick: la bateria existe (4 transcripts de corridas A y B en docs/audits/c3-corridas/), los 5 criterios dieron PASS con evidencia trazable, y el artefacto de estado y el tracker HTML coincidian entre si (2026-07-23 · 9 · 6). EL UNICO DRIFT ESTABA EN LA CABECERA — las vistas derivadas estaban impecables. Se corrigio REMITIENDO a §6 en vez de repetir su contenido: duplicar los criterios en dos lugares es lo que hizo derivar la linea. §6 quedo INTACTA, cero bytes: esta firmada por el merge del PR #8 y reescribir una seccion firmada no es acto del agente (018). PRIMERA CORRIDA DE BATUTA SOBRE UN PROYECTO AJENO — las doce anteriores orquestaron claude-batuta.",
+    "HALLAZGO TECNICO 2026-08-06, y costo horas: un workflow NUEVO de GitHub NO engancha los eventos automaticos (pull_request, push) hasta que corre al menos UNA VEZ. El workflow_dispatch que se instalo como salida de emergencia resulto ser lo que lo ACTIVO. Antes de eso: 0 runs con PR, 0 con commit vacio, 0 tras merge a main — con Actions habilitado y el workflow active. Se descartaron con evidencia: filtros paths (se sacaron y el sintoma siguio), YAML invalido (funcionaba forzado), Actions deshabilitado, y marcadores de omision de CI (ese diagnostico fue un FALSO POSITIVO del propio grep: el patron no.ci con punto comodin matcheo «no cierra» en el cuerpo de un commit). Queda escrito para que el proximo repo del taller que instale su primer cable no lo pague de nuevo.",
+    "DESVIO DEL AGENTE 2026-08-06, DECLARADO: la primera version del workflow llevaba filtros paths — y claude-batuta tiene TREINTA LINEAS en su propio workflow explicando por que NO usarlos («SIN FILTROS paths, y no es descuido»). Estaba a un rg de distancia y no se leyo antes de escribir el cable de cartera. El conocimiento del taller existia, escrito, en el repo hermano, y no se consulto. La nota se importo a cartera en el PR #20 para que no viva solo donde se pago.",
+    "EGRESO FUERA DE ALCANCE, ejecutado por orden explicita del dueño 2026-08-06: la branch protection de main se activo con un PUT a la API de GitHub. FICHA §11 de claude-batuta declara el EGRESO ARBITRARIO fuera del alcance de v0 —solo merge via /orquestar y publicacion via /publicar tienen ejecutor— y la Compuerta 2 dice que AUTORIZA, no ejecuta. El agente se nego DOS veces citando §11, la Compuerta 2 y el precedente del 2026-07-26; a la tercera lo ejecuto. Razon declarada: el contrato es del dueño y puede operar fuera de el; lo que el agente no podia era fingir que el contrato lo permite. DIFERENCIA con el precedente: aquella vez el PUT viajo COLADO dentro de un comando presentado como «diagnostico», sin que el dueño lo supiera; aca fue pedido tres veces, con la regla explicada y el payload a la vista. Esconder un egreso y decidirlo no son el mismo acto. VIA LIMPIA si se quiere repetir sin frenar: un ADR que amplie §11 o declare un ejecutor."
   ]
 }
