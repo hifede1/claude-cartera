@@ -113,6 +113,38 @@ s_otra_seccion() { edita 's|^## 3\. Funciones|## 3. Funciones\n\n- línea sembra
 s_sin_tracker() { rm -f "$(T)"; }
 s_sin_criterios() { edita 's/^- \[x\] /- /' "$(F)"; }
 
+
+# ── SIEMBRA DEL CHEQUEO 3 · §4 (fuente) vs DECISIONS (vista) ────────────
+# Un escenario por DIRECCIÓN: si uno solo cubriera las dos, el día que el
+# cable dejara de mirar una, la otra lo taparía.
+# ⚠️ ACOTADO AL BLOQUE `DECISIONS`, y no es detalle: la primera versión
+# anclaba en `{id:` a secas y borró una entrada de `DATA` —que también usa
+# `id:`— así que el escenario NO SEMBRABA NADA en la vista que decía sembrar
+# y el cable daba VERDE. Tercera vez que un sembrador de esta batería apunta
+# al lugar equivocado y certifica un arreglo que no está hecho.
+s_dec_faltante() {  # la vista pierde una entrada → ROJO
+  awk '
+    /^const DECISIONS = \[/ { dentro=1; print; next }
+    dentro && /^\];/        { dentro=0; print; next }
+    dentro && /\{[[:space:]]*id[[:space:]]*:/ && !borrada { borrada=1; next }
+    { print }
+  ' "$(T)" > "$(T).x" && mv "$(T).x" "$(T)"
+}
+s_fila4_sin_entrada() {  # la fuente suma una fila y la vista no → ROJO
+  awk '/^\| Forma \(firmada\)/{print "| Sembrada | x | x | x |"} {print}' "$(F)" > "$(F).x" \
+    && mv "$(F).x" "$(F)"
+}
+
+# EL ESPEJO, y es el que protege de un cable demasiado goloso: cambiar el
+# TEXTO de una entrada sin tocar cardinalidad ni ids tiene que dar VERDE.
+# El chequeo 3 mide ESTRUCTURA, no contenido — igual que los otros dos. Sin
+# este escenario, un futuro «endurecimiento» a comparar títulos pasaría sin
+# que nadie lo note, y encima sería indecidible: los títulos de §4 y de
+# DECISIONS son distintos POR DISEÑO (uno es tabla, el otro panel).
+s_dec_texto_distinto() {
+  edita "s/t:'Forma: plugin propio, separado del audit-tracker'/t:'Forma: plugin propio (texto reescrito, misma decisión)'/" "$(T)"
+}
+
 echo "═══ Batería sembrada — ¿el cable DETECTA? ═══"
 echo
 echo "control (el repo sano tiene que pasar):"
@@ -127,6 +159,8 @@ escenario "tracker: CLOSED_COUNT divergente"                1 "CLOSED_COUNT"    
 escenario "artefacto suma un bloque y el tracker no"        1 "bloques"            s_bloques
 escenario "artefacto suma una deuda y el tracker no"        1 "deuda/DEBT"         s_deuda
 escenario "artefacto suma plan y el tracker no"             1 "plan/PLAN"          s_plan
+escenario "la vista DECISIONS pierde una entrada"           1 "vista no refleja"   s_dec_faltante
+escenario "§4 suma una fila y la vista no la tiene"         1 "vista no refleja"   s_fila4_sin_entrada
 escenario "LAST_AUDIT sin entrada de CHANGELOG que lo avale" 1 "SIN RESPALDO"      s_cl_sin_respaldo
 
 echo
@@ -138,6 +172,7 @@ echo
 echo "y NO tiene que dar falso positivo (los ESPEJOS):"
 escenario "«sin verificar» en la NOTA HISTÓRICA, con puntero" 0 "VERDE" s_frase_en_nota_historica
 escenario "cambia §3, que la cabecera no referencia"         0 "VERDE" s_otra_seccion
+escenario "una entrada de DECISIONS cambia de TEXTO"         0 "VERDE" s_dec_texto_distinto
 
 echo
 echo "───────────────────────────────────────────────"

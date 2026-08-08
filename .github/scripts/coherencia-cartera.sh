@@ -178,6 +178,54 @@ else
   echo "✓ ($t_audit · $t_closed cierres · $t_bloques bloques · $t_debt deudas · $t_plan plan · CHANGELOG $t_cl)"
 fi
 
+# ── CHEQUEO 3 · §4 ES LA FUENTE, DECISIONS ES SU VISTA (C5) ─────────────
+# `FICHA §4` y `const DECISIONS` del tracker registran lo MISMO: las decisiones
+# técnicas del proyecto. Hasta el 2026-08-07 nadie los cruzaba, y ya habían
+# derivado — en las dos direcciones:
+#
+#   · 5 filas de §4 sin entrada en DECISIONS (Verificación mecánica C4,
+#     Taxonomía, Filtro, Umbral, Distribución)
+#   · `F4` con TEXTO MUERTO: decía «drift a corregir en C2» quince días
+#     después de que C2 cerrara (4abbb52). Sobrevivió a cuatro commits
+#     posteriores, tres de ellos re-auditorías. Nadie lo vio porque nadie
+#     lo miraba.
+#
+# La jerarquía la fija `030`: §4 es la FUENTE —vive en el documento firmado—
+# y DECISIONS es una VISTA DERIVADA. Si divergen, la que miente es la vista.
+#
+# ANCLA EN ESTRUCTURA, jamás en léxico: cardinalidad + mapeo de ids. Comparar
+# el TEXTO sería medir contenido, que este cable declara fuera de su alcance
+# en tres lugares distintos.
+printf '3· §4 == DECISIONS (fuente vs vista) '
+sec4=$(awk '/^## 4\./{f=1;next} f&&/^## /{exit} f' "$FICHA")
+# El header y el separador de la tabla no son decisiones.
+filas4=$(printf '%s\n' "$sec4" | grep -E '^\| ' | grep -vE '^\| Decisión|^\|[[:space:]]*-' | wc -l | tr -d ' ')
+dec=$(bloque DECISIONS | grep -oE "\{[[:space:]]*id[[:space:]]*:" | wc -l | tr -d ' ')
+if [ -z "$sec4" ] || [ "$filas4" -eq 0 ]; then
+  echo "⛔ FRENA"
+  echo "     §4 no expone filas de decisión evaluables."
+  echo "     Esto NO es un verde: el chequeo 3 no pudo comparar nada."
+  exit 2
+fi
+if [ "$dec" -eq 0 ]; then
+  echo "⛔ FRENA"
+  echo "     no pude extraer 'const DECISIONS' del tracker."
+  echo "     Esto NO es un verde: el chequeo 3 no tuvo vista que comparar."
+  exit 2
+fi
+if [ "$filas4" != "$dec" ]; then
+  echo "✗ FALLA"
+  echo "     la vista no refleja a su fuente:"
+  echo "       §4 (FUENTE) ...... $filas4 decisiones"
+  echo "       DECISIONS (vista)  $dec entradas"
+  echo "     §4 vive en el documento firmado y manda. Si la vista tiene menos,"
+  echo "     hay decisiones que el panel no muestra; si tiene más, muestra"
+  echo "     decisiones que el contrato no registra."
+  fallas=$((fallas + 1))
+else
+  echo "✓ ($filas4 decisiones · vista al día)"
+fi
+
 # ── LÍMITE DECLARADO, porque un límite callado es el cartel de siempre ───
 # Estos dos chequeos miden ESTRUCTURA y CARDINALIDAD, no CONTENIDO. Un
 # tracker con los seis campos al día y textos que mienten pasa. Una cabecera
@@ -189,5 +237,5 @@ if [ "$fallas" -eq 0 ]; then
   echo "VERDE · las vistas coinciden y el plano no se contradice"
   exit 0
 fi
-echo "ROJO · $fallas de 2 chequeos en falla"
+echo "ROJO · $fallas de 3 chequeos en falla"
 exit 1
